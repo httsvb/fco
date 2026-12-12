@@ -221,5 +221,75 @@ test('public GitHub userscript keeps accounts array empty so no credentials are 
   const cfgBlock = raw.slice(cfgStart, cfgEnd);
   assert.ok(cfgBlock.includes('multiAccEnabled: false'));
   assert.ok(cfgBlock.includes('accounts: []'));
-  assert.ok(cfgBlock.includes("configSig: 'v1.0-default'"));
+  assert.ok(cfgBlock.includes("configSig: 'v1.0.1-default'"));
+});
+
+test('resolveAuthCred reads saved Multi-Acc credentials directly on auth.garena.com without needing badge LƯU', () => {
+  const { raw } = loadUserscriptMultiAccHelpers();
+  const aStart = raw.indexOf('/* __FCO_AUTH_CRED_START__ */');
+  const aEnd = raw.indexOf('/* __FCO_AUTH_CRED_END__ */');
+  assert.ok(aStart >= 0 && aEnd > aStart, 'Missing __FCO_AUTH_CRED_START__ markers');
+
+  const resolveAuthCred = new Function(
+    `${raw.slice(aStart, aEnd)}\nreturn resolveAuthCred;`,
+  )() as (
+    orch: Record<string, unknown> | null,
+    accs: Record<string, unknown> | null,
+    legacyCred: Record<string, unknown> | null,
+  ) => { a: string; p: string; multi: boolean; accIdx: number; accTotal: number; source: string } | null;
+
+  // 1) User saved account in Multi-Acc UI but has NOT clicked BẮT ĐẦU yet and fco_al_cred is null -> resolves immediately!
+  const direct = resolveAuthCred(
+    null,
+    { enabled: false, list: [{ u: 'httsvbcomback', p: 'mySecret123', on: true }] },
+    null,
+  );
+  assert.deepEqual(direct, {
+    a: 'httsvbcomback',
+    p: 'mySecret123',
+    multi: false,
+    accIdx: 0,
+    accTotal: 1,
+    source: 'multi',
+  });
+
+  // 2) Active orchestrator running Account #2 out of 2 -> picks Account #2, not Account #1
+  const midRun = resolveAuthCred(
+    { active: true, multiAccActive: true, accIdx: 1, accRunList: ['acc1', 'acc2'] },
+    {
+      enabled: true,
+      list: [
+        { u: 'acc1', p: 'pw1', on: true },
+        { u: 'acc2', p: 'pw2', on: true },
+      ],
+    },
+    { a: 'acc1', p: 'pw1' },
+  );
+  assert.deepEqual(midRun, {
+    a: 'acc2',
+    p: 'pw2',
+    multi: true,
+    accIdx: 1,
+    accTotal: 2,
+    source: 'orch',
+  });
+
+  // 3) All accounts in Multi-Acc unchecked -> does NOT fall back to stale legacy cred
+  assert.equal(
+    resolveAuthCred(
+      null,
+      { enabled: true, list: [{ u: 'acc1', p: 'pw1', on: false }] },
+      { a: 'stale_old', p: 'oldpw' },
+    ),
+    null,
+  );
+
+  // 4) Legacy fallback still works when Multi-Acc list is completely empty
+  const legacy = resolveAuthCred(null, { enabled: false, list: [] }, { a: 'legacyUser', p: 'legacyPw' });
+  assert.equal(legacy?.a, 'legacyUser');
+  assert.equal(legacy?.source, 'legacy');
+
+  // 5) Redundant badge LƯU input bar is completely removed from auth.garena.com
+  assert.equal(raw.includes('nhập TK/MK vào 2 ô trên badge rồi bấm LƯU'), false);
+  assert.equal(raw.includes("credSave.textContent = 'LƯU'"), false);
 });

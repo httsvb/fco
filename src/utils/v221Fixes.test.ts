@@ -563,7 +563,7 @@ test('v2.2.5 supports FC Pro All-Star 2026 (fcpro) live play-new DOM, GSAP cut, 
   );
 
   // 4) Default queue in ORCH_DEFAULTS includes all 6 active general daily free-mission events
-  assert.ok(raw.includes("configSig: 'v1.0-default'"));
+  assert.ok(raw.includes("configSig: 'v1.0.1-default'"));
   const defStart = raw.indexOf('/* __FCO_ORCH_CONFIG_START__ */');
   const defEnd = raw.indexOf('/* __FCO_ORCH_CONFIG_END__ */');
   const defBlock = raw.slice(defStart, defEnd);
