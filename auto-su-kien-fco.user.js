@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         AUTO SỰ KIỆN FCO (Nhiệm vụ + Mở thẻ + Dự đoán + Đổi web — 19 sự kiện DCSS/LEGENDS/FCPRO/SKHT/EPL...)
 // @namespace    https://fconline.garena.vn/
-// @version      1.0.1
+// @version      1.0.2
 // @description  Tăng tốc + AUTO mở thẻ các trang FC Online: cắt animation AN TOÀN (0.001s - không gãy luồng quay như bản 0s), nén timer, CHECK NV ĐÚNG 1 LẦN khi vào/reload trang (hết spam nhận nhiệm vụ), tự ĐÓNG bảng nhiệm vụ bằng nút X (không reload oan), đọc số lượt, lịch sử mở thẻ có ảnh. Panel 2 tab: MỞ THẺ + DỰ ĐOÁN (tab dự đoán chỉ hiện ở trang CÓ khu dự đoán); CÀI ĐẶT + LỊCH SỬ + VỊ TRÍ PANEL + TAB ĐANG MỞ lưu RIÊNG THEO TỪNG TRANG (v1.9.4 - mỗi web một bộ UI riêng). VQTG (Vòng Quanh Thế Giới 3.0): FULL chức năng + vào ngay KHÔNG CẦN XOAY màn hình; lượt TRẢ PHÍ chỉ quay khi bật tùy chọn riêng. auth.garena.com: tự bấm Đăng nhập (cả nút "Đăng Nhập Ngay" SSO khi còn phiên). IC26 - INVITATIONAL CUP 2026 (v1.9.4): FULL chức năng kick-off (nút CHƠI, LƯỢT SÚT, Cập nhật NV, cắt animation, popup quà tự đóng) + DỰ ĐOÁN TRẬN (KQ + Trên/Dưới 14.5 + CHỌN MVP + điểm cược - điền chậm rãi xác minh từng bước, tự chỉnh điểm theo giới hạn site, tự dừng khi hết điểm) + DỰ ĐOÁN PHỤ (đội vô địch / VPL / vua FD) + BỘ TỨ SIÊU ĐẲNG (tự tích ĐỦ 4 VĐV) - tất cả theo BẢNG PICK CHUYÊN GIA riêng của IC26 (TAG/GCT/NK/T1/ADV/ADJ, cập nhật 22/09/2026 theo tỷ lệ ủng hộ của sự kiện). Fix v1.9.1: CVVN bỏ GSAP (reduced-motion); ESC đóng ĐÚNG ReactModal; X Swal đúng. v1.9.2: bảng pick ASIAD knock-out cho CVVN. v1.9.3: nút "Đăng Nhập Ngay" SSO + VQTG tự quay ("M. Phí" có khoảng trắng). v1.9.5: TỰ CHỌN MVP từng trận (mổ CSS thật: dropdown MVP của IC26 chỉ hiện khi :hover nên bản cũ không bao giờ bấm được option - giờ bấm THẲNG option ẩn bằng click programmatic + xác minh class active/chữ trên ô chọn), BỘ TỨ SIÊU ĐẲNG = Wonder08 - Tabi - subin - TDKeane (đã đối chiếu roster API, tự bấm "Chọn lại" khi còn 4 lựa chọn cũ), CHECK NHIỆM VỤ NHANH GẤP ĐÔI trên MỌI trang (poll 300ms + chờ bảng NV tối đa ~2.8s thay vì chờ cứng 3.8s). v1.9.6: AUTO THEO LƯỢT (còn lượt tự BẬT AUTO - hết lượt TẮT NGAY, thay "tự bật khi vào trang"), fix oauth skht không bấm "Đăng nhập ngay" (quét rộng bỏ dấu + aria-label + iframe + thêm bước ĐỒNG Ý/ủy quyền, thử 4 lần), CHECK NV chỉ tính lần Cập nhật khi bảng NV THẬT SỰ mở + TỰ THỬ LẠI 4 lần khi chưa thấy bảng + nút CHECK NV NGAY (hết cảnh qua trang khác phải F5), SKHT TỰ ĐIỀU PHỐI TUẦN (ưu tiên tuần LỚN NHẤT, tuần hết lượt tự chuyển tuần kế), fix IC26 sau mỗi lần mở thẻ bị kéo xuống cuối trang bấm nhầm (chặn nhảy neo a[href=#], engine cấm đụng khu dự đoán/Bộ Tứ/footer, popup phải là lớp phủ thật). v1.9.7: FIX GỐC oauth skht không bấm "Đăng Nhập Ngay" - đã mổ BUNDLE THẬT auth.garena.com: nút SSO chính là button.primary[type=submit] của form (i18n login_form_button_login = "Đăng Nhập Ngay"), bản cũ thoát khi DOM có BẤT KỂ ô mật khẩu (kể cả ô ẩn/vô hiệu còn sót) nên trạng thái SSO skht bị chặn - giờ chỉ chặn khi ô mật khẩu ĐANG HIỆN (vis); tìm LẠI nút ngay trước khi bấm (chống Vue vẽ lại node), bấm lại tối đa 8 lần cách 6s rồi nhường poll bắt bước ĐỒNG Ý kế tiếp; Hủy chỉ tắt đúng app bị hủy (client_id); form trống quá 15s tự nhắc điền TK/MK. Phím: T, D, H, L. v1.9.8: FIX GỐC oauth auth.garena.com - ĐÃ KIỂM CHỨNG TRANG THẬT (browser thật mở đúng URL client_id=100072) + bundle router/LoginView: /universal/oauth KHÔNG có trạng thái SSO riêng, LUÔN là form TK/MK với nút submit nhãn "Đăng Nhập Ngay"; bệnh "không chạy gì cả - không thông báo" là do FORM TRỐNG (Chrome không autofill tới khi chưa focus ô) + tool im lặng chờ. Giờ: BADGE TRẠNG THÁI luôn hiện góc trái dưới (hết im lặng, có Hủy/Bật lại, Hủy tự hết hạn 5 phút) + TỰ FOCUS ô còn trống để mồi autofill trình duyệt + form đủ TK/MK là TỰ BẤM sau 3s (đang gõ thì hoãn) + bấm lại tối đa 8 lần cách 6s + site báo lỗi thì nghỉ 45s. AUTO THEO LƯỢT loại IC26 (web ic26 không có chức năng này). SKHT: ưu tiên TUẦN LỚN NHẤT ngay từ đầu (probe 1 lần/load, hết lượt mới lùi tuần nhỏ dần). v1.9.9: THÊM TỶ PHÚ 2.0 (typhu.fconline.garena.vn - Monopoly đổ xúc xắc, đã mổ bundle + kiểm chứng DOM thật): tự ĐỔ XÚC XẮC CHỈ BẰNG LƯỢT MIỄN PHÍ (nút "Chơi miễn phí" - KHÔNG BAO GIỜ bấm lượt trả phí 20/190/900/1800 FC/MC), tự đóng popup quà (modal-received-gift/gifts/jackpot nút confetti), THẺ CƠ HỘI (chọn 1/2 gói quà - tự chọn gói đầu + bấm Xác nhận swal, có thể tắt trong panel), check NV hằng ngày (nút nhiệm vụ -> update-daily -> tự đóng bảng), TỰ BẬT CHẾ ĐỘ NHANH của site (nút "Tắt hiệu ứng" - site bỏ hết animation xúc xắc/di chuyển), đọc lượt từ "Số lượt chơi miễn phí", AUTO theo lượt áp dụng bình thường. v1.9.10: IC26 CŨNG AUTO THEO LƯỢT như mọi web (bản cũ loại nhầm): ô "Lượt sút: N" > 0 -> TỰ BẬT AUTO (tự bấm Chơi), về 0 -> TẮT NGAY; hàng cài đặt 'AUTO theo lượt' hiện CẢ trên IC26. auth.garena.com FIX badge "form TRỐNG" báo SAI khi trình duyệt/autofill không cho JS đọc giá trị: nhận ô :-webkit-autofill là CÓ chữ, loại ô ảo visibility:hidden/opacity:0, ưu tiên ô CÓ chữ làm ô TK, thêm nút BẤM NGAY trên badge (bấm đăng nhập luôn, không cần đọc giá trị). IC26: thêm fallback selector danh sách MVP + bảng chọn VĐV phòng site đổi class. v1.9.11: FIX "TỰ XOÁ TÊN TÀI KHOẢN khi đến giờ đăng nhập" trên auth.garena.com - ô autofill mà trình duyệt chặn JS đọc .value thì KHÔNG bắn event sync (Vue đọc rỗng sẽ ghi đè xoá ô nhập ngay lúc đếm ngược xong) + sync() tự hoàn nguyên nếu ô bị xoá oan sau event + form chỉ có giá trị chặn-đọc thì KHÔNG tự bấm mà badge hướng dẫn gõ/dán lại (giữ nút BẤM NGAY). v1.9.12: BỎ lệnh cấm tự bấm của v1.9.11 - thực tế BẤM NGAY chạy tốt trên ô autofill chặn-đọc (v1.9.11 đã bỏ sync ô chặn-đọc nên bấm KHÔNG còn xoá ô nhập) -> form đủ TK/MK là TỰ BẤM sau 3s CẢ KHI trình duyệt chặn đọc giá trị; badge đếm ngược báo rõ trạng thái autofill, site báo lỗi thì nghỉ 45s tự thử lại (muốn chắc ăn: gõ/dán lại TK & MK). v1.9.13: FIX tiếp "TỰ ĐỘNG lỗi, BẤM NGAY mới chạy" - MK autofill mà TK đọc rỗng là TỰ BẤM LUÔN (trình duyệt đổ autofill LUÔN ĐÔI ô TK+MK, không đứng chờ gõ TK), val() nhận thêm pseudo chuẩn :autofill + màu nền đặc trưng Chrome của ô autofill (rgb(232,240,254)), node .field.error ẨN còn sót DOM không còn chặn auto vĩnh viễn. v1.9.14: FIX "TỰ ĐỘNG lỗi - tool tự ẤN VÀO Ô NHẬP tài khoản nên hỏng" - CHẾ ĐỘ CHỈ NHÌN trên auth.garena.com: BỎ HẲN lệnh focus/mồi autofill vào ô input (focus làm vỡ autofill trình duyệt di động), tool CHỈ nhìn + TỰ BẤM nút Đăng nhập: không đọc được giá trị nào (trình duyệt chặn đọc hoàn toàn) vẫn TỰ BẤM sau 6s như BẤM NGAY (site lỗi thì nghỉ 45s, tối đa 8 lần rồi nhường, gõ/dán lại TK & MK là tự chạy tiếp không cần F5); bỏ bắn phím Enter vào ô input (thay bằng tìm lại nút submit / form.requestSubmit). FIX "EPL không dừng khi hết lượt" (sự kiện mới LOVE EPL - TRỔ TÀI BẮN BÓNG, mổ bundle index-ce6427e0): bấm CHƠI khi 0 lượt hiện Swal "Bạn không có lượt mở quà" + STOP_RE nhận thêm biến thể hết lượt/chưa liên kết TK FCO + HOLD 10 phút chặn vòng lặp bật-tắt của cổng AUTO theo lượt khi ô số lượt đọc không được (đọc được lượt > 0 là tự chạy lại ngay). v1.9.15: FIX \"TỰ ĐỘNG lỗi, BẤM NGAY mới chạy\" - GỘP 3 nhánh (3.1)/(3.2)/(3.3) thành MỘT: thấy ô TK + ô MK hiện là TỰ BẤM nút \"Đăng Nhập Ngay\" sau 6s, KHÔNG đọc .value, KHÔNG điều kiện nào cả - giống hệt đường đi của nút BẤM NGAY (vốn chạy tốt). Lý do: val() trả 'autofilled'/'rỗng' tùy trình duyệt, điều kiện cũ rơi nhánh sai nên auto im lặng; browser đã tự fill + site tự xác thực nên tool không cần biết dữ liệu, chỉ cần bấm. v1.9.16: FIX GỐC "TỰ ĐỘNG luôn lỗi, BẤM NGAY luôn ăn" - đã tìm ra 2 đường KHÁC NHAU CƠ HỌC: auto đi doLogin bắn event sync vào ô mà trình duyệt chặn đọc (Vue đọc e.target.value rỗng -> ghi đè state -> site báo lỗi cả 2 ô như ảnh 27/09), còn BẤM NGAY là cú TAP THẬT vừa khiến browser di động COMMIT autofill vào DOM (chữ mới vào thật được state) vừa đi đường bấm thuần không sync. Giờ: (1) CHẠM BẤT KỲ ĐÂU trên trang đăng nhập (trừ ô input/nút/badge/captcha) = BẤM NGAY LẬP TỨC - reset phiên (errPause/gaveUp/tries/countdown/chuỗi retry), findLogin được thì doLogin(force), không thì dựng {TK,MK,nút submit quanh ô MK} rồi doLogin(force) - y hệt đường nút Bấm ngay; (2) sync CHỈ bắn trên ô JS ĐỌC ĐƯỢC chữ thật - hết bắn event vô ích vào ô chặn-đọc; (3) LỖI STALE: site còn hiện .field.error của lần bấm TRƯỚC commit nhưng tool đã đọc lại được TK/MK -> mở lại phiên bấm sau 4s (tối đa 5 lần - chặn lặp khi MK sai thật), hết ngủ chết 45s; (4) chuỗi retry 6s trong doLogin lưu id (retryTimer) để Hủy/Bấm ngay/chạm hủy được; (5) lastPointer (mốc chạm gần nhất) vào các guard "đang gõ" của countdown/poll. v1.9.17: FIX LẠI "TỰ ĐỘNG luôn lỗi, BẤM NGAY luôn ăn" sau khi v1.9.16 chưa ăn - GỠ HẾT 2 ĐƯỜNG BẤM MÙ (nhánh scheduleClick 6s khi val rỗng + nhánh else của gesture bấm force tức thì) vốn bấm vào state Vue còn rỗng -> site báo lỗi cả 2 ô; đồng thời bỏ vướng "tap ô bị guard lastPointer chặn 1.2s". Trigger MỚI = TÍN HIỆU THẬT: listener input/change isTrusted trên ô nhập của form TK/MK (trình duyệt bắn khi bạn chọn tài khoản từ dropdown autofill hoặc gõ tay) -> chờ im lặng 1200ms (browser ghi TK trước MK sau) -> findLogin() đủ TK+MK mới bấm; fallback = tap TRỰC TIẾP vào ô nhập (đủ dữ liệu thì bấm ngay, thiếu thì chờ 350ms kiểm lại, vẫn thiếu thì KHÔNG bấm chỉ báo hướng dẫn chọn autofill/gõ tay). KHÔNG bấm bao giờ khi chưa có dữ liệu thật; BẤM NGAY giữ nguyên là đường đảm bảo. Badge hướng dẫn đúng chỗ (form hiện = chờ tín hiệu ô nhập), thay thông điệp "chạm màn hình" sai lệch. Thêm chẩn đoán console độ dài giá trị (KHÔNG ghi mật khẩu) để đối chiếu lần test sau. v1.9.18: CHẠM LÀ BẤM ĐÚNG NGHĨA sau khi xác nhận 27/09 rằng trình duyệt này KHÔNG cho JS đọc giá trị ô nhập KỂ CẢ SAU KHI user điền (v1.9.17 gate theo findLogin nên tê liệt, badge báo "chưa có dữ liệu" vĩnh viễn) - giờ MỘT đường forceLogin() duy nhất (reset phiên + findLogin()||dựng {TK,MK,nút submit} + doLogin(force)) phục vụ CẢ nút Bấm ngay LẪN trigger mới: CHẠM 1 CÁI BẤT KỲ vào vùng trống (ngoài badge/nút/link/label/div-nút-cursor:pointer/ô nhập) trên trang đăng nhập = bấm submit NGAY LẬP TỨC không đọc gì cả; điền xong im ~1.2s cũng tự bấm (input/change isTrusted + quiet-check, chặn double với tap bằng biến lastTapClick RIÊNG - input event không được ghi vào biến dedupe); tap vào ô nhập KHÔNG trigger (tránh bấm oan khi user chỉ muốn sửa - việc gõ do quiet-check lo); giữ guard captcha/đang-gõ/Hủy + chuỗi retry/errPause/stale-retry của 1.9.16. v1.9.19: CHỐT CƠ CHẾ bằng bằng chứng 27/09 (2 ảnh + xác nhận user trên v1.9.18): đứng yên tool tự bấm vào autofill "ma" (val()='autofilled' - pseudo khớp nhưng .value rỗng, chữ chỉ là lớp vẽ của browser) -> site VẪN báo lỗi cả 2 ô; trong khi BẤM NGAY trên badge (cú TAP THẬT của user) vẫn ăn -> CHÍNH CÚ TAP làm browser đẩy dữ liệu vào ô thật, click từ timer không bao giờ commit được. Vì vậy: (1) tách valReal - 'autofilled' KHÔNG còn được coi là dữ liệu, findLogin() chỉ tính ô có CHỮ THẬT đọc được -> nhánh tự bấm 3s + stale-retry không còn grind vào state ma; (2) quiet-check 1.2s sau khi điền phân 3 nhánh: dữ liệu thật (gõ tay) là tự bấm; autofill ma thì KHÔNG bấm từ timer mà badge "CHẠM 1 CÁI BẤT KỲ vào vùng trống là bấm ngay"; không có gì thì hướng dẫn chọn autofill/gõ tay; (3) tap-anywhere + Bấm ngay giữ nguyên - đó là 2 đường gesture duy nhất có tác dụng đẩy dữ liệu vào ô. v1.9.20: FIX "chạm vùng trống mà tool chịu (không click)" - nguyên nhân: user chạm TRÚNG THÂN BADGE (badge rộng tới 78vw ở đáy trái, thông điệp lại mời "chạm 1 cái" nên user chạm luôn vào đó) trong khi guard cũ im lặng TUYỆT ĐỐI với mọi tap vào badge; phân tích DOM thật auth.garena.com (browser thật) xác nhận vùng trống là form/div cursor:auto, không container nào khớp wildcard "btn" và nút "Tạo tài khoản mới" là button thật nên các guard khác không phải nghi phạm. Giờ: (1) CHẠM LÊN BADGE (trừ nút Hủy/Bấm ngay - để handler riêng của chúng chạy) = BẤM NGAY luôn - badge trở thành nút bấm khổng lồ; (2) tap vào Ô NHẬP khi ĐÃ có dữ liệu thật (gõ tay) cũng được bấm hộ, autofill "ma" thì không bấm (tránh bấm oan khi user chỉ muốn sửa) mà badge nhắc chạm vùng trống/badge + log console lý do bỏ qua từng tap bị loại; (3) thông điệp badge đồng bộ mời chạm cả badge. v1.9.21 NHẬP TỰ ĐỘNG 2.0 (zero-chạm thật sự) - trả lời "nó vẫn cần tôi chạm vào trước nó mới đăng nhập": bản chất Quetta là TAP-THẬT-MỚI-COMMIT, tool không thể tự tạo gesture, nên con đường duy nhất là tool TỰ CẤP dữ liệu thay vì chờ autofill trình duyệt: badge thêm hàng lưu TK/MK (2 ô + LƯU/XÓA, GM_setValue 'fco_al_cred' - lưu máy bạn, không gửi đi đâu, không log giá trị), mỗi lần vào trang đăng nhập tool GÁN TRỰC TIẾP .value + bắn input/change (giá trị script-gán KHÔNG thuộc lớp autofill bị chặn đọc - Vue nhận THẬT) -> findLogin đủ -> tự bấm sau 3s. An toàn: chỉ gán khi cả 2 ô KHÔNG có dữ liệu thật và KHÔNG có autofill ma (có ma = nhường đường tap v1.9.20, nên tắt lưu mật khẩu trình duyệt cho site này); gán lại tối đa 3 lần (Vue re-render xoá trắng); site báo lỗi 2 lần khi cred đã điền = NGỪNG gán + badge "MK CÓ THỂ ĐÃ ĐỔI - XÓA lưu lại" (chặn vòng lặp tự điền sai vô hạn); tôn trọng Hủy/errPause; hàng cred cách ly stopPropagation + 2 lỗ guard đã vá theo QA vòng 6 (tap ô input của badge không bao giờ forceLogin; input/change từ badge bị signal handler bỏ qua - không đè message, không reset phiên). v1.9.22 FIX SKHT "check tuần nào mở tuần nào đóng bị lỗi": SỰ KIỆN SKHT ĐÃ ĐỔI (Đá Thảnh Thơi - Săn Quà Hời) — dải tab giờ gồm "Tuần Đặc Biệt" + "Tuần 2/3/4" và TRẠNG THÁI nằm ngay trên class (_play__bar__item--lock_ = KHÓA, --active_ = đang đứng, không ký hiệu = MỞ). skwScan nhận thêm "Tuần Đặc Biệt" (n=99 - ưu tiên cao nhất, bản cũ bỏ sót tuần này), đọc locked từ class (hết bấm thử từng tuần khoá tốn 4.5s/tuần), skwName() trả tên tuần đầy đủ cho mọi log/status, và log 1 lần/load: "SKHT: các tuần — Tuần Đặc Biệt: MỞ, Tuần 2: MỞ (đang đứng), Tuần 3: KHÓA, Tuần 4: KHÓA". Cascade hết lượt cũng bỏ tuần khoá. v1.9.23: THÊM SITE MỚI BÍ LẮC (bilac.fconline.garena.vn - Quẫy Bi Lắc săn dàn sao, game pachinko CSS-module riêng _spin-play-type_/_btn-mission_): CHỈ tự quay nút "Chơi miễn phí" (_btn-free_) - các nút TRẢ PHÍ _btn-1_(20FC)/_btn-10_(190FC)/_btn-50_(900FC) TUYỆT ĐỐI không nằm trong danh sách bấm; đọc lượt từ ô "Số lượt chơi miễn phí: N" (_spin-payment-type_); nút nhiệm vụ a[class*=btn-mission] mở bảng NV modal (missionBoardScope xử lý như VQTG/TYPHU); KHÔNG tự claim (chưa rõ nút claim riêng); SITE_NAME = BÍ LẮC. v1.9.24: (1) credFill GÁN ĐÈ lên autofill "ma" - hết bỏ qua (v1.9.21 skip ghost khiến máy có autofill vẫn phải chạm); giá trị script-gán Vue nhận thật, chỉ không đè khi user đang gõ tay (valReal khác rỗng); (2) CVVN (Cú Sút Chiến Thắng) TỰ CHỌN KHUNG THÀNH: cvfTick 3s đọc 2 khung (_section1__frame_ - Lửa Trẻ/Lửa Thép, "Lượt tích luỹ: N"), khung đang CHỌN vượt 52 lượt → TỰ bấm CHỌN khung còn lại; CẢ HAI khung đủ >= 52 → luôn chọn KHUNG LỬA TRẺ; chạy độc lập AUTO, tôn trọng bảng NV/popup đang mở. v1.9.25 NHẬP GIẢ TỰ NHIÊN - FIX GỐC "tool vẫn cần click mới đăng nhập": (0) FIX TDZ NGHIÊM TRỌNG v1.9.21-24: khối credFill dùng pwVis TRƯỚC khai báo const -> poll nổ ReferenceError mỗi tick -> credFill + nhánh tự bấm toàn DEAD CODE (bản cũ thực ra CHƯA BAO GIỜ tự điền được!); (1) credFill v2 = NHẬP GIẢ TỰ NHIÊN: focus ô -> selectAll -> execCommand('insertText') - browser tự chèn như gõ thật (event isTrusted, .value thật, Vue nhận) - ĐÃ KIỂM CHỨNG trang auth thật (cả ô text lẫn ô mật khẩu); fallback gán .value; (2) fcoFilling + sameAsCred: guard chống trả-độ bỏ qua event isTrusted do tool tạo và chỉ hủy khi giá trị ô KHÁC cred; (3) giữ nguyên: không đè user gõ tay, gán lại tối đa 3 lần, MK sai 2 lần ngừng, hết 3 lần -> mời tap. v1.9.26 HARDENING credFill: 3 cách ghi THEO THỨ TỰ có ĐỌC LẠI sau mỗi cách — (a) execCommand('insertText') trên ô focus (event isTrusted như gõ thật), (b) native setter HTMLInputElement.prototype.value (vượt value-tracker framework) + bắn input/change/keyup, (c) gán .value trực tiếp — cách nào đọc lại khớp cred thì dùng, cả 3 fail mới credBlocked + chuyển hẳn đường chạm-1-cái (hết retry vô ích). Console log tên cách + độ dài giá trị (không ghi MK) để chẩn đoán trên Quetta. v1.9.28 FIX 2 lỗi test thật trên SKHT (Đá Thảnh Thơi): (1) "đổi tuần xong quay 2 lần rồi quay về tuần trước" — advisor vòng 14 chốt site TỰ RESET tab về tuần mặc định sau quay/popup mà skwTick chỉ hành động khi zero||stopFlag; kèm SKW.probed không bao giờ đặt sau cascade (probe hop-scotch bấm nhầm tuần cũ) + zero stale mark full oan. Giờ: SKW.probed=true khi cascade thành công; ZERO-CONFIRM chờ ~2.4s trước khi mark full (display lag); RE-ASSERT — act là tuần đã full mà còn ứng viên là TỰ BẤM LẠI tuần còn lượt (cooldown 5s, tối đa 3 lần/load rồi dừng nhường user); (2) "hết lượt cuối không bấm Xác nhận" — zero-gate stopAuto bắn TRƯỚC khi site kịp hiện popup xác nhận cuối mà toàn bộ handler popup nằm sau if(!S.autoOn) return; -> thêm POPUP-CLEANER chạy vô điều kiện khi AUTO tắt (CHỈ popup text hết-lượt/giới-hạn-lượt, bấm confirm tối đa 5 lần) + STOP_RE/skht-stopFlag/noTurnHold thêm "giới hạn lượt|đạt giới hạn". Kèm chẩn đoán v1.9.27: cvfTick/skwTick tự log trạng thái khung/tuần/lượt vào LỊCH SỬ (đủ để chốt nguyên nhân nếu vẫn lỗi). v1.9.29 FIX THEO DÒ LỖI 2 AUDIT ĐỘC LẬP (advisor + QA audit song song, hợp nhất 1 BLOCKER + 2 MAJOR + 12 MINOR): (1) BLOCKER deadlock SKHT: return "phase=switch" trong doTick CHẶN TOÀN BỘ handler popup/bảng NV khi popup hiện trong cửa sổ chuyển tuần (skwTick guard popup -> không bao giờ kiểm deadline -> phase treo vĩnh viễn -> popup "hết lượt" không ai bấm) - giờ chỉ chặn khi deadline CÒN HẠN; (2) cascade ZERO thêm gate S.autoOn (AUTO tắt mà vẫn bấm tab tuần = bấm oan + phá cleaner); (3) mark-full theo timeout có BẰNG CHỨNG (trD đọc được lượt > 0 thì không loại) + delete full[act] khi đọc được lượt > 0 (chống loại vĩnh viễn); (4) popup-cleaner: dời lên TRƯỚC nhánh SKHT (thật sự vô điều kiện khi AUTO tắt), bỏ gate host (hết lỗ hổng trên epl/cvvn/bilac), dùng STOP_RE (hết bỏ sót "không đủ lượt/hết lượt mở quà"), counter chỉ tăng khi THẤY nút + reset khi popup mất (hết cháy quota 5 lần rồi im); (5) 2 catch nuốt lỗi skwTick/cvfTick thêm console.error (lần sau không mù). v1.9.30 FIX THEO AUDIT VÒNG 16 (QA trace interaction giữa các vá - phát hiện BLOCKER MỚI): (1) BLOCKER-B1: vá BUG2 của v1.9.29 (skwTick if(!S.autoOn) return) chặn nhầm trạng thái 'AUTO bị cổng tự-tắt khi hết lượt' -> zero-confirm không bao giờ hoàn tất + hold gia hạn mỗi tick -> TỰ CHUYỂN TUẦN SKHT CHẾT TOÀN PHẦN (regression so v1.9.28); fix: gate stopAuto cho SKHT MIỄN (cascade tự lo: chuyển tuần -> lượt>0 xóa hold; tuần hết thật -> stopAuto của skwTick), hết luôn log spam stop/start mỗi đổi tuần; (2) checkbox 'Nén timer JS' hết chết (S.compress giờ được đọc trong squeeze); (3) el.click() trong fireClick bọc try/catch (throw từng làm đứt chuỗi mcStep -> MC.running kẹt chặn vĩnh viễn skwTick/cvfTick/bảng NV); (4) nút CHECK NV NGAY reset luôn MC.retries (hết mất chuỗi retry 45s sau 4 lần); (5) gaveUp recover trần 3 chu kỳ (chống lặp 8 bấm->hồi phục vô hạn kích captcha); (6) addHistory dedupe 3s; (7) comment trD trung thực (dead-code mỏng - cơ chế chống loại oan thật là delete full ở đầu skwTick). v1.9.31: (1) THÊM 2 WEB MỚI — FCPRO (fcpro.fconline.garena.vn, 'FC PRO CHAMPIONS CUP 2026', engine _san__ giống IC26: nút kick-off `button[class*=_san__actions__play]`, ô 'Lượt sút: N', 'Cập nhật nhiệm vụ' trong div update, LỌC vùng cấm dự đoán như IC26, KHÔNG làm mục dự đoán) + SIÊU XOAY (sieuxoay.fconline.garena.vn, game quay: nút nhiệm vụ img btn-mission như TYPHU; nút quay `a[class*=_spin-play__btn]` — AN TOÀN TIỀN: CHỈ bấm khi lượt miễn phí >0 VÀ nút KHÔNG hiển thị giá <số>FC/MC, không xác định được thì CHỜ, KHÔNG bao giờ bấm nút 20/190/900/1800 FC; đọc lượt từ 'Lượt miễn phí đang có: N' bằng regex /đang có/). (2) FIX SKHT 'chuyển tuần rồi quay về tuần trước': thay curHint (stale) bằng cur=act tươi cho mọi quyết định mark/xoá full; và switch-success CHỈ nhận khi act===target (bản cũ nhận nhầm khi số lượt vẫn là của tuần CŨ đang có lượt -> phase=idle sớm -> quay về tuần cũ = ping-pong). v1.9.32: BẬT DỰ ĐOÁN cho FCPRO ("Trổ tài dự đoán" dùng cùng engine DOM IC26 đã kiểm chứng browser thật — cùng _predict_/_tabs_wiois_/_match__btn/_dreamTeam__btn): FEAT fcpro = {pred, ic26} (KHÔNG dream) -> engine icPredTick chạy dự đoán trận + dự đoán phụ; BỘ TỨ bị gate HAS_DREAM nên bị bỏ qua (nút Bộ Tứ ẩn, icStartDream return). Bảng pick IC_EXPERT là đội IC26: cặp FCPRO không khớp -> icFindMatch null -> tự chọn theo tỷ lệ ủng hộ hiển thị trong form (expertPick/EXPERT_POWER chỉ dành cho engine CVVN); ứng viên dự đoán phụ khác tên -> bỏ qua category nên AUTO không kẹt. v1.9.33 FIX 5 BUG THẬT (test live 2 site mới + audit tĩnh; bác bỏ false positive): (1) MAJOR fillOne: khi điều kiện thành công đến từ ĐỌC-LẠI giá trị (không phải execCommand trả true) thì code return luôn KHÔNG bắn input/change -> Vue state rỗng -> bấm submit lỗi 2 ô; giờ LUÔN bắn event trước khi return. (2) BLOCKER mcStep KHÔNG có try/catch: helper throw làm MC.running kẹt true VĨNH VIỄN -> chặn cascade tuần SKHT + cvfTick + bảng NV tới khi F5; giờ bọc try/catch, throw -> giải phóng MC.running. (3) MAJOR chuỗi tự-thử-lại 45s gọi missionCheckStart(true) reset MC.retries=0 -> gate (MC.retries<4) không bao giờ chặn -> retry vô hạn khi trang không hiện bảng NV; giờ thêm keepRetries. (4) MAJOR autoSeq khi bắt đầu Bộ Tứ từ nhánh side-xong thiếu gán =2 -> icDreamTick không advance -> lặp chu kỳ side/dream; giờ gán =2 (khớp nhánh khác). (5) MINOR OFFLIMIT_RE thêm bare 'prediction'. v1.9.34: (1) SKHT tu NHAN QUA tuan truoc khi chuyen tuan (quet nut claim con sang, bam + cho popup dong, toi da 3 lan); (2) AUTH zero-cham that: fill lac quan (read-back Quetta noi doi) + tu bam truc tiep form sau 3s khong cho findLogin + fcoFilling 1.5s + guard tra-do bo qua khi khong doc duoc; (3) FCPRO on dinh: isDisabled nhan loading/spinning, confirm popup throttle + Esc du phong, fallback nut Choi qua khoi update, nut disabled = dang chay khong tinh do. v1.9.35: AUTH-DIAG - badge GIU message trang thai (het ghi de moi 400ms) + TU NHAN TK/MK go tren badge ma quen bam LUU + hien chan doan [cred co/khong dien X/3] tren badge + loi fill thoang qua (Vue ve lai node) thi retry, chi khoa sau 2 loi lien tiep. v1.9.36: AUTH-PARTIAL - sua guard return-som khi chi 1 o doc duoc (benh that tu anh user: TK that + MK ma -> MK mai trong, tool dung im); dien theo tung truong thieu (bo qua o da dung CRED); chua co CRED thi badge bao thang 'nhap vao badge roi bam LUU'. v1.9.37: (1) FCPRO-DREAM - bat BO TU SIEU DANG cho fcpro (truoc day gate vi roster khac IC26): danh sach 4 VDV rieng trong Cai dat, chua dat thi tool tu mo bang QUET TEN ghi vao log de copy; (2) SESSION-DEAD - gap popup 'THONG BAO / An error occurred: Unauthorized' (het phien) o BAT KY web nao thi tu reload ngay de dang nhap lai (reload -> auth tu dang nhap -> quay lai trang), ke ca khi engine du doan dang chay. v1.9.38: ANIM-ALL - cat MOI animation ke ca JS/Web-Animations (kep duration element.animate() ve 1ms + quet finish() moi animation 4 lan/giay + tu vao lai cssKill) - FCPRO het 'khong cat animations', an ra qua tuc thi; SESSION-DEAD v2 - watchdog TOAN CUC doc lap AUTO bat popup 'An error occurred: Unauthorized' (het phien) o MOI web -> tu reload ngay (bam XAC NHAN truoc, dem rieng 4 lan/10 phut). v1.9.40: SESSION-DEAD v3 (reload sau ~0.5s, quet 400ms, tran 6 lan/10 phut, nhan them thong bao loi phien KHAC ngoai 'An error occurred: Unauthorized' nhung VAN TUYET DOI bo qua cau loi chung 'Da xay ra loi/vui long thu lai sau' va bao tri/502/503). v1.9.41: POPUP GATE TOAN CUC (user 22/10: "o moi su kien gap popup la tool phai tu tat") - thay popup/THONG BAO (ke ca toast, Swal, React Modal, role=dialog/alert, modal-dialog...) -> AUTO TU TAT ngay va KHONG bam gi trong popup; dong popup/thong bao -> TU BAT LAI AUTO ngay (~0.6s) mien con luot, chi dung han khi het luot; kem co che chong lap (cung 1 popup chi 1 log, popup con mo ma co cong bat lai thi tat im lang); mien tru UI cua tool, tooltip/menu, bang NHIEM VU do tool tu mo, container toast rong va vung aria-live tinh (tranh tat AUTO vinh vien); SESSION-DEAD (Unauthorized) van duoc deadWatch reload ~0.5s doc lap AUTO; CHECK NV tam hoan khi co popup. v1.9.42 FIX 3 NHOM LOI USER BAO (mo bundle TCSS that): (A) POPUP KET - popup ket qua qua/jackpot KHONG co nut X trong bundle nen cong popup v1.9.41 bat chung -> AUTO tat + tcssTick bi chan o guard PG.blocked -> popup treo VINH VIEN; gio 3 modal do duoc cong BO QUA va tcssTick dong bang click overlay + ESC luan phien (them modal-jackpot, nut .confetti cua site goi nham reward() nen tu no khong dong duoc); (B) KHONG NHAN NHIEM VU - TCSS CO nut a.btn-mission goi thang POST /api/user/update-daily (check + nhan luot trong 1 lan) roi mo modal-mission, y het TYPHU; ban cu TAT HAN chu trinh (UPDATE_SEL rong + 2 hard-return) nen chi quay khong bao gio nhan luot; gio bat lai (updMax=1, CLAIM_SEL van rong = khong tieu qua); (C) CAT ANIMATION CHUA 100% - TCSS bundle anime.js v4 nam trong MODULE (chi lo window.AnimeJS=[{engine}]) nen animSpeedLibs cu khong cham toi; gio doc thang window.AnimeJS[].engine.speed=20 (engine rAF nhan speed vao delta cua MOI animation) + ep animation-play-state:running (animation bi pause thi 0.001s cung khong chay); (D) nut "Choi mien phi" uu tien loai 1 luot (spin1.png) thay vi nut x10/x50/x100 dot sach luot; (E) doTick tren TCSS LUON return - khong roi xuong engine chung co popup-cleaner bam mu vao nut FC/MC. v1.9.43 DOI CHINH SACH POPUP (user 24/10: "luon giu auto mac ke moi thong bao - neu con luot thi tu tat popup roi quay cho het luot"): BO hoan toan viec gap popup la TAT AUTO; thay bang TU DONG DONG popup (nut X/Dong -> click overlay -> ESC, moi nut 1 lan, throttle 450ms) va GIU NGUYEN AUTO de tick sau quay tiep; chi dung han khi popup bao HET LUOT (STOP_RE) hoac phien chet (Unauthorized -> deadWatch reload); SKHT mien luat het-luot vi dac thu giu tuan; TCSS mien tru them 3 modal PHAI CHON TAY (.modal-select qua tich luy, .popup-select, .modal-spin-wheel vong quay Ve) de gate khong ESC mat luot chon; startAuto khong con tu choi khi dang co popup; co pgPaused cu tu dong khoi phuc AUTO khi reload. v1.9.44 THEM WEB QBV (qbv.fconline.garena.vn - "SU KIEN DONG HANH BINH CHON CAU THU XUAT SAC NHAT", 20-28/10): mo bundle that (index-BkPQRROj.js + Home-CkFOgbvD.js), su kien KHONG co FC/MC/Ve (quet sach 5 bundle) nen khong co duong tieu tien that; TU DONG QUAY nut "choi 1 lan" (data-action=play-once) - KHONG dung "choi 4 lan" vi dot 4 luot/lan; doc luot tu [class*=section1__turns-value] ("LUOT CHOI CON"); chan double-submit khi co [class*=section1__action--busy]; nut "cap nhat nhiem vu" (data-action=update-mission) vao chu trinh CHECK NV; AN TOAN: chi tu dong xu ly popup KET QUA (.result-reward/.spin-reward) + toast, MOI popup xac nhan khac (binh chon tieu PHIEU / doi qua tieu DIEM) deu KHONG tu bam va van phai tuong tac tay - CLAIM_SEL rong; TCSS FIX "khong xem duoc tool da mo ra the gi": TCSS return som o doTick nen addHistory cua engine chung khong bao gio chay -> gio ghi LICH SU ngay khi popup ket qua hien (anh + text, moi popup 1 lan qua recvLoggedEl). v1.9.45 QBV BINH CHON (user 24/10: "ko co binh chon cau thu xuat sac nhat a"): mo lai bundle Home-CkFOgbvD.js va lam DU luong binh chon that - tu lap o trong [data-testid=pick-slot] -> modal .modal-players -> tick N the [data-testid=player-card] (N doc tu nut "Xac nhan (h/g)" cua site: top10=10, top3=3, moi hang muc phu=1; site khoa trung bang player-card--disabled nen luon KHAC NHAU) -> [data-testid=players-confirm] -> nut xac nhan CUA HANG MUC (top10/top3/side-confirm-btn, bo qua nut da ghi "da xac nhan"/"dang cham"/"da hoan phieu" va hang muc dang "Thieu N phieu") -> Swal -> CHI bam dung nut "Xac nhan binh chon" khi cau Swal khop "Dung N phieu de binh chon" (Swal doi qua tieu DIEM KHONG khop -> nhuong user). qbvVoteTick chay TRUOC cong popup de gate khong dong ngang modal/Swal giua luong chon. MAC DINH TAT (checkbox "QBV: tu binh chon") vi PHIEU khong mua duoc va binh chon KHONG sua lai duoc.
 // @match        https://dcss.fconline.garena.vn/*
 // @match        https://legends.fconline.garena.vn/*
@@ -240,7 +240,7 @@
   if (location.hostname === 'auth.garena.com') {
     (function () {
       if (S.autoLogin === false) return;
-      const POLL_MS = 400, MAX_POLL = 600000, QUIET_MS = 2000; // poll 400ms, chờ tối đa 10 phút
+      const POLL_MS = 200, MAX_POLL = 600000, QUIET_MS = 2000; // v1.0.2: poll nhanh 200ms, chờ tối đa 10 phút
       const RETRY_MS = 6000, QMAX = 8, CANCEL_TTL = 300000;    // bấm lại cách 6s, tối đa 8 lần; Hủy tự hết hạn 5 phút
       // v1.9.8: nút Hủy chỉ tắt ĐÚNG app oauth (so client_id) và TỰ HẾT HẠN sau 5 phút -
       // bản cũ hủy 1 lần là im lặng VĨNH VIỄN trong tab (bị hiểu nhầm "không chạy gì cả")
@@ -253,7 +253,17 @@
       } catch (e) { try { sessionStorage.removeItem('fco_al_cancel'); } catch (e2) {} }
       let lastKey = 0, tries = 0, stopped = cancelAt > 0, pending = false, qTries = 0;
       let lastPointer = 0, retryTimer = 0; // v1.9.16: mốc chạm gần nhất (tap = user gesture thật) + id chuỗi retry hủy được
-      let errPauseUntil = 0, gaveUp = false, cdTimer = null, watchdogAt = 0; // v1.9.14: bỏ mốc thời điểm focus (không còn focus ô nhập)
+      let errPauseUntil = 0, gaveUp = false, cdTimer = null, fastTimer = null, watchdogAt = 0; // v1.0.2: thêm fastTimer cho bấm nhanh khi chuỗi AUTO đang chạy
+      function clearCountdown() {
+        if (cdTimer) { clearInterval(cdTimer); cdTimer = null; }
+        if (fastTimer) { clearTimeout(fastTimer); fastTimer = null; }
+      }
+      function isOrchRunning() {
+        try {
+          const o = GM_getValue('fco_orch_v1', null);
+          return !!(o && o.active);
+        } catch (eOR) { return false; }
+      }
       let staleRetries = 0; // v1.9.16: số lần đã mở lại phiên bấm sau lỗi stale (trần 5 - chặn lặp khi MK sai thật)
       let gaveUpCycles = 0; // v1.9.30: trần chu kỳ gaveUp->hồi phục (3 rồi nhường hẳn)
       // v1.9.21 NHẬP TỰ ĐỘNG 2.0: cred = {a, p, at} user lưu 1 lần; tool tự gán vào ô
@@ -391,7 +401,7 @@
           GM_setValue('fco_al_cred', CRED);
           credFills = 0; credErrCount = 0; credBlocked = false; evPrev = false; credExcCount = 0;
           errPauseUntil = 0; tries = 0; gaveUp = false; pending = false; staleRetries = 0;
-          if (cdTimer) { clearInterval(cdTimer); cdTimer = null; }
+          clearCountdown();
           if (retryTimer) { clearTimeout(retryTimer); retryTimer = 0; }
           badgeSet('FCO ' + multiAccTag() + 'Acc "' + curU + '" ' + (reasonTxt || 'lỗi đăng nhập') + ' -> tự chuyển sang "' + nextAcc.u + '"...', '#ffd75e', 5000);
           return true;
@@ -575,7 +585,7 @@
         badgeBtn2.style.cssText = 'background:#1b5e20;color:#fff;border:0;border-radius:6px;padding:3px 10px;cursor:pointer;font-size:11px;flex:none';
         badgeBtn2.addEventListener('click', () => {
           stopped = false; cancelAt = 0; gaveUp = false; errPauseUntil = 0; pending = false; staleRetries = 0;
-          if (cdTimer) { clearInterval(cdTimer); cdTimer = null; }
+          clearCountdown();
           if (retryTimer) { clearTimeout(retryTimer); retryTimer = 0; }
           try { sessionStorage.removeItem('fco_al_cancel'); } catch (e) {}
           if (badgeBtn) badgeBtn.textContent = 'Hủy';
@@ -601,7 +611,7 @@
         badgeBtn.addEventListener('click', () => {
           if (badgeBtn.textContent === 'Hủy') {
             stopped = true; pending = false;
-            if (cdTimer) { clearInterval(cdTimer); cdTimer = null; }
+            clearCountdown();
             if (retryTimer) { clearTimeout(retryTimer); retryTimer = 0; }
             try { sessionStorage.setItem('fco_al_cancel', JSON.stringify({ cid: AL_CID, at: Date.now() })); } catch (e) {}
             badgeSet('FCO: auto đăng nhập ĐÃ TẮT (bạn bấm Hủy) - tự bật lại sau 5 phút, hoặc bấm Bật lại.', '#ffd75e');
@@ -643,20 +653,20 @@
       // Lập lịch bấm MỘT lần sau sec giây (badge đếm ngược; bạn đang gõ thì hoãn; site
       // báo lỗi thì bỏ; Hủy thì dừng). fire() nhận việc bấm + tự quản pending sau đó.
       function scheduleClick(sec, why, fire) {
-        if (cdTimer) { clearInterval(cdTimer); cdTimer = null; }
+        clearCountdown();
         let left = sec;
         pending = true;
         const tick = () => {
-          if (stopped) { clearInterval(cdTimer); cdTimer = null; pending = false; return; }
+          if (stopped) { clearCountdown(); pending = false; return; }
           if (errVis() && !(findLogin() && staleRetries < 5)) { // v1.9.16: lỗi STALE (đã đọc được lại TK/MK) không dừng countdown
-            clearInterval(cdTimer); cdTimer = null; pending = false;
+            clearCountdown(); pending = false;
             errPauseUntil = Date.now() + 45000;
             badgeSet('FCO: site báo lỗi đăng nhập - tạm dừng 45s đợi bạn kiểm tra TK/MK (chạm ô nhập hoặc gõ tay = bấm lại ngay).', '#ff8f8f');
             return;
           }
           if (Date.now() - lastKey < QUIET_MS || Date.now() - lastPointer < 1200) { badgeSet(why + ' - hoãn (bạn đang gõ/chạm)...', '#ffd75e'); return; }
           if (left <= 0) {
-            clearInterval(cdTimer); cdTimer = null;
+            clearCountdown();
             badgeSet('FCO: đang bấm nút đăng nhập...', '#7dffb0');
             fire();
             return;
@@ -666,6 +676,31 @@
         };
         tick();
         cdTimer = setInterval(tick, 1000);
+      }
+      // v1.0.2: Lập lịch bấm nhanh (450ms) khi chuỗi AUTO / Multi-Acc đang chạy (vẫn tôn trọng Hủy, gõ tay và báo lỗi)
+      function scheduleFastClick(delayMs, why, fire) {
+        clearCountdown();
+        pending = true;
+        const waitMs = Math.max(250, Number(delayMs) || 450);
+        badgeSet(why + ' - tự bấm nhanh (' + (waitMs / 1000).toFixed(1) + 's)...', '#7dffb0', 4000);
+        const runFast = () => {
+          fastTimer = null;
+          if (stopped) { pending = false; return; }
+          if (errVis() && !(findLogin() && staleRetries < 5)) {
+            pending = false;
+            errPauseUntil = Date.now() + 45000;
+            badgeSet('FCO: site báo lỗi đăng nhập - tạm dừng 45s đợi bạn kiểm tra TK/MK.', '#ff8f8f');
+            return;
+          }
+          if (Date.now() - lastKey < QUIET_MS || Date.now() - lastPointer < 1200) {
+            badgeSet(why + ' - hoãn (bạn đang gõ/chạm)...', '#ffd75e');
+            fastTimer = setTimeout(runFast, 500);
+            return;
+          }
+          badgeSet('FCO: đang bấm nút đăng nhập...', '#7dffb0');
+          fire();
+        };
+        fastTimer = setTimeout(runFast, waitMs);
       }
 
       // Bấm submit form TK/MK: sync v-model (Vue lazy+trim nghe input+change) rồi bấm nút.
@@ -836,7 +871,7 @@
         if (gaveUp) { badgeSet('FCO: tool tạm nhường - gõ/dán lại TK & MK (tự chạy lại khi đọc được), HOẶC CHẠM 1 CÁI vào vùng trống là bấm ngay, hoặc F5.', '#ff8f8f'); return; }
         // v1.9.8 tự hồi phục: nếu pending kẹt true mà không có đếm ngược nào chạy
         // (callback bị mất do bfcache/throttle) -> nhường người dùng, KHÔNG treo badge vĩnh viễn
-        if (pending && !cdTimer) {
+        if (pending && !cdTimer && !fastTimer) {
           if (!watchdogAt) watchdogAt = Date.now();
           if (Date.now() - watchdogAt > 25000) {
             pending = false; gaveUp = true; watchdogAt = 0;
@@ -873,23 +908,20 @@
         // v1.9.25 FIX TDZ: khối này phải đứng SAU khai báo pwVis (v1.9.24 đứng trước ->
         // ReferenceError mỗi tick -> credFill + nhánh (1)/(2) + badge toàn dead code)
         pwVisTicks = pwVis ? (pwVisTicks + 1) : 0;
-        if (pwVisTicks >= 2 && !pending && !cdTimer) credFill();
+        const pwNeedTicks = (CRED && CRED.a && CRED.p) ? 1 : 2;
+        if (pwVisTicks >= pwNeedTicks && !pending && !cdTimer && !fastTimer) credFill();
         if (!pwVis) {
           const q = findQuick();
           if (q) {
-            scheduleClick(3, 'FCO: thấy nút "' + String(q.innerText || q.getAttribute('aria-label') || '').trim().slice(0, 24) + '"', doQuick);
+            const qLabel = 'FCO: thấy nút "' + String(q.innerText || q.getAttribute('aria-label') || '').trim().slice(0, 24) + '"';
+            if (isOrchRunning()) scheduleFastClick(450, qLabel, doQuick);
+            else scheduleClick(2, qLabel, doQuick);
             return;
           }
         }
 
         // (2) NHÁNH FORM TK/MK - trạng thái CHÍNH của /universal/oauth (đã kiểm chứng DOM
-        //     thật + bundle LoginView/router): đủ TK & MK -> đếm ngược 3s -> bấm submit.
-        //     v1.9.12 BỎ LỆNH CẤM tự bấm của v1.9.11 (bệnh "BẤM NGAY thì chạy nhưng không
-        //     tự động"): thực tế BẤM NGAY chạy tốt trên ô autofill chặn-đọc vì v1.9.11 đã
-        //     bỏ sync ô chặn-đọc (không còn hiện tượng xoá ô nhập) -> auto đi CÙNG đường
-        //     doLogin đó. val()='autofilled' vẫn tính là CÓ giá trị -> đủ cặp là bấm;
-        //     nếu site đọc state rỗng thì chỉ báo lỗi -> nghỉ 45s tự thử lại (muốn chắc
-        //     ăn: gõ/dán lại TK & MK).
+        //     thật + bundle LoginView/router): đủ TK & MK -> tự bấm submit.
         const f = findLogin();
         if (f) {
           // v1.0 Multi-Acc: nếu ô TK hiện đang là acc CŨ (khác CRED.a) -> KHÔNG bấm nhầm acc cũ, đợi credFill ghi đè đúng acc mới!
@@ -900,14 +932,13 @@
           }
           tries = 0;
           const af = (val(f.acc) === 'autofilled' || val(f.pw) === 'autofilled');
-          scheduleClick(CRED && CRED.multi ? 2 : 3, 'FCO ' + multiAccTag() + 'form đã có tài khoản & mật khẩu' + (af ? ' (autofill: trình duyệt chặn tool đọc giá trị - VẪN TỰ BẤM như BẤM NGAY; site báo lỗi thì gõ/dán lại TK & MK)' : ''), () => { const f2 = findLogin(); if (f2 && !stopped) doLogin(f2); else pending = false; });
+          const fWhy = 'FCO ' + multiAccTag() + 'form đã có tài khoản & mật khẩu' + (af ? ' (autofill)' : '');
+          const fRun = () => { const f2 = findLogin(); if (f2 && !stopped) doLogin(f2); else pending = false; };
+          if (isOrchRunning()) scheduleFastClick(450, fWhy, fRun);
+          else scheduleClick(CRED && CRED.multi ? 1 : 2, fWhy, fRun);
           return;
         }
 
-        // v1.9.17: ĐÃ XÓA nhánh bấm mù (3) của v1.9.15/16 (scheduleClick 6s bấm vào state
-        // rỗng -> site báo lỗi cả 2 ô - nguyên nhân "tự động luôn lỗi"). Giờ CHỈ bấm khi
-        // findLogin() đọc được ĐỦ TK & MK (nhánh 2 phía trên), hoặc từ listener
-        // input/change + tap ô nhập (khối gesture cuối IIFE).
         // v1.9.8: Captcha/anti-bot (Datadome...) chen ngang -> báo rõ, không im lặng
         let capFr = null;
         try { capFr = document.querySelector('iframe[src*="captcha"], iframe[src*="challenge"]'); } catch (e) {}
@@ -921,7 +952,7 @@
           ? 'FCO: Chưa có TK/MK trong Multi-Acc — hãy nhập tài khoản trong ngăn "Nhiều tài khoản (Multi-Acc)" trên panel tool ở trang sự kiện (hoặc đăng nhập tay).' + diag35
           : (pwVis
             ? 'FCO ' + multiAccTag() + 'form TK/MK đã hiện - đang chờ tự điền/đăng nhập (hoặc bấm "Bấm ngay").' + diag35
-            : 'FCO ' + multiAccTag() + 'đang chờ trang đăng nhập hiển thị (quét 400ms/lần)...' + diag35);
+            : 'FCO ' + multiAccTag() + 'đang chờ trang đăng nhập hiển thị (quét 200ms/lần)...' + diag35);
         badgeSet(idleMsg, !CRED || !CRED.a || !CRED.p ? '#ff8f8f' : '#ffd75e');
         }
       }, POLL_MS);
@@ -932,7 +963,7 @@
       // pointer events + click đã chứng minh LUÔN ĂN trên nút Bấm ngay.
       function forceLogin() {
         errPauseUntil = 0; gaveUp = false; tries = 0; staleRetries = 0; pending = true;
-        if (cdTimer) { clearInterval(cdTimer); cdTimer = null; }
+        clearCountdown();
         if (retryTimer) { clearTimeout(retryTimer); retryTimer = 0; }
         if (gestTimer) { clearTimeout(gestTimer); gestTimer = 0; }
         const pwNow = Array.prototype.find.call(document.querySelectorAll('input[type="password"]'), vis);
@@ -1039,24 +1070,31 @@
           credFills++;
           setTimeout(() => { try { fcoFilling = false; } catch (eF) {} }, 1500); // v1.9.34 AUTH-ZERO: nha co TRE 1.5s (event change/blur lazy cua Vue fire tre, 300ms tu huy phien cua chinh minh)
           if (okA && okP) {
-          badgeSet('FCO ' + multiAccTag() + 'ĐÃ TỰ ĐIỀN TK/MK - tự bấm đăng nhập sau ' + (CRED && CRED.multi ? 2 : 3) + 's, KHÔNG cần chạm. (Site vẫn lỗi = trình duyệt chặn ghi: chạm 1 cái.)', '#7dffb0', 8000);
+            const fastMode = isOrchRunning();
+            const submitFilled = () => {
+              if (stopped) { pending = false; return; }
+              let a2 = (acc && acc.isConnected) ? acc : null;
+              let p2 = (pw && pw.isConnected) ? pw : null;
+              try { if (!p2) p2 = Array.prototype.find.call(document.querySelectorAll('input[type="password"]'), vis); } catch (eQ) {}
+              try { if (p2 && !a2) a2 = accField(p2); } catch (eQ2) {}
+              if (!p2) { pending = false; return; }
+              const frm2 = loginForm(p2) || document;
+              let btn2 = null;
+              try {
+                btn2 = Array.prototype.find.call(frm2.querySelectorAll('button, [role="button"], a'), (b) =>
+                  vis(b) && !isDisabled(b) &&
+                  ((b.getAttribute('type') || '').toLowerCase() === 'submit' || /dang nhap|log\s?in|sign\s?in/i.test(deacc(b.innerText || '')))) || null;
+              } catch (eQ3) {}
+              doLogin({ acc: a2, pw: p2, btn: btn2 }, true);
+            };
             try {
-              scheduleClick(CRED && CRED.multi ? 2 : 3, 'FCO ' + multiAccTag() + 'đã tự điền TK/MK', () => {
-                if (stopped) { pending = false; return; }
-                let a2 = (acc && acc.isConnected) ? acc : null;
-                let p2 = (pw && pw.isConnected) ? pw : null;
-                try { if (!p2) p2 = Array.prototype.find.call(document.querySelectorAll('input[type="password"]'), vis); } catch (eQ) {}
-                try { if (p2 && !a2) a2 = accField(p2); } catch (eQ2) {}
-                if (!p2) { pending = false; return; }
-                const frm2 = loginForm(p2) || document;
-                let btn2 = null;
-                try {
-                  btn2 = Array.prototype.find.call(frm2.querySelectorAll('button, [role="button"], a'), (b) =>
-                    vis(b) && !isDisabled(b) &&
-                    ((b.getAttribute('type') || '').toLowerCase() === 'submit' || /dang nhap|log\s?in|sign\s?in/i.test(deacc(b.innerText || '')))) || null;
-                } catch (eQ3) {}
-                doLogin({ acc: a2, pw: p2, btn: btn2 }, true);
-              });
+              if (fastMode) {
+                scheduleFastClick(450, 'FCO ' + multiAccTag() + 'ĐÃ TỰ ĐIỀN TK/MK', submitFilled);
+              } else {
+                const waitSec = (CRED && CRED.multi) ? 1 : 2;
+                badgeSet('FCO ' + multiAccTag() + 'ĐÃ TỰ ĐIỀN TK/MK - tự bấm đăng nhập sau ' + waitSec + 's, KHÔNG cần chạm.', '#7dffb0', 6000);
+                scheduleClick(waitSec, 'FCO ' + multiAccTag() + 'đã tự điền TK/MK', submitFilled);
+              }
             } catch (eSC) {}
           } else {
             credBlocked = true; // cả 3 cách đều bị chặn -> retry vô ích, chuyển hẳn sang đường chạm
@@ -1212,7 +1250,7 @@
           if (!sameAsCred) {
             pending = false;
             if (gestTimer) { clearTimeout(gestTimer); gestTimer = 0; }
-            if (cdTimer) { clearInterval(cdTimer); cdTimer = null; }
+            clearCountdown();
             if (retryTimer) { clearTimeout(retryTimer); retryTimer = 0; }
             badgeSet('FCO: bạn vừa chạm ô nhập sau khi tool TỰ ĐIỀN - kiểm tra lại TK/MK rồi bấm BẤM NGAY (tránh browser trả độ autofill đè cred).', '#ffd75e');
             return;
@@ -1242,7 +1280,7 @@
         // KHÔNG ghi lastTapClick ở đây - đây là event gõ, không phải tap
         // (ghi sẽ làm quiet-check bên dưới tự chặn chính nó - bug v1.9.17).
         errPauseUntil = 0; gaveUp = false; tries = 0; pending = true; staleRetries = 0;
-        if (cdTimer) { clearInterval(cdTimer); cdTimer = null; }
+        clearCountdown();
         if (retryTimer) { clearTimeout(retryTimer); retryTimer = 0; }
         // Hẹn giờ im lặng 1200ms - mỗi input/change mới Reset lại bộ đếm
         // (browser gõ TK trước MK sau; bấm sớm là bấm khi mới có TK).
@@ -11298,7 +11336,7 @@
   const ORCH_VALID_HOSTS = new Set(ORCH_SITES.map((x) => x.host));
   /* __FCO_ORCH_CONFIG_START__ */
   const ORCH_DEFAULTS = {
-    configSig: 'v1.0.1-default',
+    configSig: 'v1.0.2-default',
     queue: [
       'dcss.fconline.garena.vn',
       'legends.fconline.garena.vn',
@@ -11361,7 +11399,8 @@
     }
     const hs = ctx.hostStage || null;
     const sameRun = !!(hs && hs.runId === ctx.accRunId);
-    if (sameRun && hs.stage === 'ready') return { action: 'proceed' };
+    // v1.0.2 FIX DEADLOCK: stage 'skipped' cũng trả 'proceed' để không lặp skip_site -> return vô hạn chặn Pha D đổi web!
+    if (sameRun && (hs.stage === 'ready' || hs.stage === 'skipped')) return { action: 'proceed' };
     const now = Number(ctx.now) || 0;
     const siteAuth = ctx.siteAuth || 'unknown';
     const netAuth = ctx.netAuthState || 'unknown';
@@ -11369,6 +11408,9 @@
     if (sameRun && hs.stage === 'login_sent') {
       if (siteAuth === 'in') return { action: 'mark_ready', reason: 'đã đăng nhập đúng tài khoản mục tiêu' };
       const elapsed = now - (Number(hs.at) || 0);
+      if (ctx.pageError && elapsed >= 3500) {
+        return { action: 'skip_site', reason: 'trang báo lỗi máy chủ (Something went wrong)' };
+      }
       if (elapsed < 15000 || readyAge < 6000) return { action: 'wait', reason: 'đang đăng nhập tài khoản mới...' };
       return { action: 'skip_site', reason: 'quá thời gian chờ đăng nhập tài khoản mới' };
     }
@@ -11387,6 +11429,28 @@
       return { action: 'wait', reason: 'đang kiểm tra phiên tài khoản trên web...' };
     }
     return { action: 'do_logout', reason: 'đăng xuất phiên cũ để đổi đúng tài khoản...' };
+  }
+  // v1.0.2 FAST PRE-READY SWITCH GATE: đăng xuất ngầm bằng fetch('/user/logout') rồi nhảy thẳng /user/login
+  // TRƯỚC khi chờ checkPageReady(), cắt bỏ 2 lần tải lại SPA + 2 lần chờ tải web trên mỗi subdomain!
+  function orchPreReadySwitchAction(ctx) {
+    if (!ctx || !ctx.multiAccActive || !ctx.accRunId) return { action: 'none' };
+    if (ctx.phase === 'switch') return { action: 'none' };
+    const pathname = String(ctx.pathname || '/');
+    if (pathname.indexOf('/accounts/login') === 0) {
+      return { action: 'redirect_login', reason: 'chuyển từ /accounts/login sang /user/login...' };
+    }
+    if (ctx.inFlight) {
+      return { action: 'wait_switch', reason: 'đang đổi phiên tài khoản siêu nhanh...' };
+    }
+    const hs = ctx.hostStage || null;
+    const sameRun = !!(hs && hs.runId === ctx.accRunId);
+    if (sameRun && (hs.stage === 'ready' || hs.stage === 'skipped' || hs.stage === 'login_sent')) {
+      return { action: 'none' };
+    }
+    if (sameRun && hs.stage === 'logout_sent') {
+      return { action: 'goto_login', reason: 'đã đăng xuất -> mở đăng nhập tài khoản mới...' };
+    }
+    return { action: 'bg_logout_and_login', reason: 'đăng xuất ngầm phiên cũ -> đăng nhập tài khoản mới...' };
   }
   /* __FCO_MULTI_ACC_END__ */
 
@@ -11626,7 +11690,8 @@
     expiredChecked: false,
     navSentAt: 0,
     navTarget: '',
-    loginClickSentAt: 0
+    loginClickSentAt: 0,
+    accSwitchInFlight: false
   };
 
   /* __FCO_ORCH_DECISION_START__ */
@@ -11850,12 +11915,13 @@
     ORCH_RT.expiredChecked = false;
     ORCH_RT.navSentAt = 0;
     ORCH_RT.navTarget = '';
+    ORCH_RT.accSwitchInFlight = false;
     ORCH_RT.lastActivityAt = now;
     orchSave();
     if (!useMultiAcc && HOST === rotated[0] && readyNow) orchProbeCurrentExpired();
-    addLog('AUTO SỰ KIỆN FCO v1.0.1: Bắt đầu ' + (useMultiAcc ? ('Multi-Acc (' + enabledAccs.length + ' acc × ' + rotated.length + ' web)') : ('(' + rotated.length + ' web: ' + rotated.map((h) => orchSiteMeta(h).code).join(' -> ') + ')')) + '.', 'info');
+    addLog('AUTO SỰ KIỆN FCO v1.0.2: Bắt đầu ' + (useMultiAcc ? ('Multi-Acc (' + enabledAccs.length + ' acc × ' + rotated.length + ' web, xong hết 1 acc mới qua acc kế)') : ('(' + rotated.length + ' web: ' + rotated.map((h) => orchSiteMeta(h).code).join(' -> ') + ')')) + '.', 'info');
     orchRenderUI();
-    raw.st(orchTick, 50); // v2.1.0: chạy ngay không chờ nhịp interval
+    raw.st(orchTick, 30); // v1.0.2: chạy ngay không chờ nhịp interval
   }
 
   function orchStop(reason) {
@@ -11866,6 +11932,7 @@
     ORCH.note = reason || 'Đã dừng AUTO SỰ KIỆN FCO.';
     ORCH_RT.navSentAt = 0;
     ORCH_RT.navTarget = '';
+    ORCH_RT.accSwitchInFlight = false;
     orchSave();
     orchStopLocalEngines(ORCH.note);
     addLog('AUTO SỰ KIỆN FCO: ' + ORCH.note, 'info');
@@ -11916,16 +11983,18 @@
     ORCH.siteEnteredAt = 0;
     ORCH.phaseEnteredAt = now;
     ORCH.phase = 'nav';
-    ORCH.switchAt = now + 500;
+    ORCH.switchAt = now + 150;
     ORCH_RT.navSentAt = 0;
     ORCH_RT.navTarget = '';
     ORCH_RT.bootSynced = false;
+    ORCH_RT.accSwitchInFlight = false;
     accSyncAuthCred(nextAcc, nextIdx, ORCH.accRunList.length);
     accClearSiteAuthCaches();
-    ORCH.note = 'Xong Acc ' + (curU || '#' + nextIdx) + ' -> chuyển sang Acc ' + (nextIdx + 1) + '/' + ORCH.accRunList.length + ' (' + nextAcc.u + ')...';
+    ORCH.note = 'Xong hết sự kiện Acc ' + (curU || '#' + nextIdx) + ' -> chuyển sang Acc ' + (nextIdx + 1) + '/' + ORCH.accRunList.length + ' (' + nextAcc.u + ')...';
     orchSave();
     addLog('MULTI-ACC: ' + ORCH.note, 'info');
     orchRenderUI();
+    raw.st(orchTick, 30);
     return true;
   }
 
@@ -11983,12 +12052,14 @@
     ORCH.idx++;
     ORCH.siteEnteredAt = 0;
     ORCH.phase = 'nav';
-    ORCH.switchAt = Date.now() + 250; // v2.1.0 TURBO: 1500 -> 250ms
+    ORCH.switchAt = Date.now() + 150;
     ORCH_RT.navSentAt = 0;
     ORCH_RT.navTarget = '';
-    ORCH.note = 'Bỏ qua -> chuyển sang ' + orchSiteMeta(rq[ORCH.idx]).code + '...';
+    ORCH_RT.accSwitchInFlight = false;
+    ORCH.note = orchAccPrefix() + 'Bỏ qua -> chuyển sang ' + orchSiteMeta(rq[ORCH.idx]).code + '...';
     orchSave();
     orchRenderUI();
+    raw.st(orchTick, 30);
   }
 
   // v2.0.2 FIX GỐC: readTurns() và ncssReadTurns() trả về object { found, n }, KHÔNG phải number!
@@ -12054,12 +12125,14 @@
     }
     ORCH.siteEnteredAt = 0;
     ORCH.phase = 'nav';
-    ORCH.switchAt = Date.now() + 400; // v2.1.0 TURBO: 1800 -> 400ms
+    ORCH.switchAt = Date.now() + 150;
     ORCH_RT.navSentAt = 0;
     ORCH_RT.navTarget = '';
-    ORCH.note = curMeta.code + ' hết hạn -> tự lọc & sang ' + orchSiteMeta(rq[ORCH.idx]).code + '...';
+    ORCH_RT.accSwitchInFlight = false;
+    ORCH.note = orchAccPrefix() + curMeta.code + ' hết hạn -> tự lọc & sang ' + orchSiteMeta(rq[ORCH.idx]).code + '...';
     orchSave();
     orchRenderUI();
+    raw.st(orchTick, 30);
   }
 
   function orchProbeCurrentExpired() {
@@ -12178,6 +12251,17 @@
     }).catch(() => {});
   }
 
+  function detectServerErrorPage() {
+    try {
+      if (findPlay() || findUpdate()) return false;
+      const bodyTxt = ((document.body && document.body.innerText) || '').replace(/\s+/g, ' ').trim();
+      if (!bodyTxt) return false;
+      if (/something went wrong/i.test(bodyTxt) && /error\s*id/i.test(bodyTxt)) return true;
+      if (bodyTxt.length < 320 && /\b(502 bad gateway|503 service unavailable|504 gateway timeout|internal server error)\b/i.test(bodyTxt)) return true;
+    } catch (eSE) {}
+    return false;
+  }
+
   function orchTick() {
     // Luôn đồng bộ trạng thái nếu tab khác dừng chuỗi trong GM storage
     try {
@@ -12242,11 +12326,11 @@
     const target = rq[ORCH.idx];
     const targetMeta = orchSiteMeta(target);
 
-    // 1) Khác trang đích -> chuyển URL cực nhanh (500ms, có retry 2s)
+    // 1) Khác trang đích -> chuyển URL cực nhanh (150ms, có retry 2s)
     if (HOST !== target) {
       if (ORCH_RT.navSentAt > 0 && ORCH_RT.navTarget === target) {
         if (now - ORCH_RT.navSentAt >= 2000) {
-          ORCH.note = 'Thử chuyển lại sang ' + targetMeta.code + '...';
+          ORCH.note = orchAccPrefix() + 'Thử chuyển lại sang ' + targetMeta.code + '...';
           orchRenderUI();
           orchNavigate(target, true);
         }
@@ -12254,8 +12338,8 @@
       }
       if (ORCH.phase !== 'nav' || !ORCH.switchAt) {
         ORCH.phase = 'nav';
-        ORCH.switchAt = now + 500; // v2.1.0 TURBO: 2200 -> 500ms
-        ORCH.note = 'Chuyển sang ' + targetMeta.code + ' (' + (ORCH.idx + 1) + '/' + rq.length + ')...';
+        ORCH.switchAt = now + 150;
+        ORCH.note = orchAccPrefix() + 'Chuyển sang ' + targetMeta.code + ' (' + (ORCH.idx + 1) + '/' + rq.length + ')...';
         orchSave();
         orchRenderUI();
         return;
@@ -12266,22 +12350,91 @@
         orchSave();
         orchNavigate(target, false);
       } else {
-        ORCH.note = 'Đang mở ' + targetMeta.code + ' (' + (ORCH.idx + 1) + '/' + rq.length + ')...';
+        ORCH.note = orchAccPrefix() + 'Đang mở ' + targetMeta.code + ' (' + (ORCH.idx + 1) + '/' + rq.length + ')...';
         orchRenderUI();
       }
       return;
     }
 
-    // 1b) v1.0 Multi-Acc: nếu bị redirect sang Django /accounts/login/ (bilac/epl) -> chuyển ngay sang /user/login
-    if (ORCH.multiAccActive && String(location.pathname || '/').indexOf('/accounts/login') === 0) {
-      ORCH.note = orchAccPrefix() + targetMeta.code + ': chuyển từ /accounts/login sang /user/login...';
-      orchRenderUI();
-      try { W.location.assign('https://' + HOST + '/user/login'); } catch (eALR) {}
-      return;
+    // 1b) v1.0.2 FAST PRE-READY MULTI-ACC GATE: đổi phiên ngầm TRƯỚC checkPageReady() (cắt 2 lần reload + chờ web thừa)
+    if (ORCH.multiAccActive && ORCH.accRunId && ORCH.phase !== 'switch') {
+      const curHostStagePre = (ORCH.accHostStage && ORCH.accHostStage[HOST]) ? ORCH.accHostStage[HOST] : null;
+      const preAct = orchPreReadySwitchAction({
+        multiAccActive: true,
+        accRunId: ORCH.accRunId,
+        phase: ORCH.phase,
+        hostStage: curHostStagePre,
+        pathname: String(location.pathname || '/'),
+        inFlight: !!ORCH_RT.accSwitchInFlight
+      });
+      if (preAct.action === 'redirect_login' || preAct.action === 'goto_login') {
+        const curU0 = ORCH.accRunList[ORCH.accIdx] || '';
+        const curAcc0 = accFindByUsername(curU0);
+        if (curAcc0) accSyncAuthCred(curAcc0, ORCH.accIdx, ORCH.accRunList.length);
+        ORCH.accHostStage = ORCH.accHostStage || {};
+        ORCH.accHostStage[HOST] = { runId: ORCH.accRunId, stage: 'login_sent', at: now };
+        ORCH_RT.accSwitchInFlight = true;
+        ORCH.note = orchAccPrefix() + '[' + (ORCH.idx + 1) + '/' + rq.length + '] ' + targetMeta.code + ': ' + preAct.reason;
+        orchSave();
+        orchRenderUI();
+        try { W.location.replace('https://' + HOST + '/user/login'); } catch (eALR) { try { W.location.assign('https://' + HOST + '/user/login'); } catch (eALR2) {} }
+        return;
+      }
+      if (preAct.action === 'wait_switch') {
+        ORCH.note = orchAccPrefix() + '[' + (ORCH.idx + 1) + '/' + rq.length + '] ' + targetMeta.code + ': ' + preAct.reason;
+        orchRenderUI();
+        return;
+      }
+      if (preAct.action === 'bg_logout_and_login') {
+        const curU1 = ORCH.accRunList[ORCH.accIdx] || '';
+        const curAcc1 = accFindByUsername(curU1);
+        if (curAcc1) accSyncAuthCred(curAcc1, ORCH.accIdx, ORCH.accRunList.length);
+        ORCH_RT.accSwitchInFlight = true;
+        ORCH.accHostStage = ORCH.accHostStage || {};
+        ORCH.accHostStage[HOST] = { runId: ORCH.accRunId, stage: 'login_sent', at: now };
+        ORCH.note = orchAccPrefix() + '[' + (ORCH.idx + 1) + '/' + rq.length + '] ' + targetMeta.code + ': ' + preAct.reason;
+        orchSave();
+        orchStopLocalEngines('Multi-Acc: đổi phiên siêu nhanh...');
+        accClearSiteAuthCaches();
+        orchRenderUI();
+        const rawFetchBG = RAW_FETCH || (W.fetch && W.fetch.bind(W)) || fetch;
+        let logoutUrl = '/user/logout';
+        try {
+          const loEl0 = findSiteLogoutLink();
+          const loHref0 = (loEl0 && loEl0.tagName === 'A') ? String(loEl0.getAttribute('href') || '').trim() : '';
+          if (loHref0 && loHref0.charAt(0) === '/') logoutUrl = loHref0;
+        } catch (eLH) {}
+        const goLoginNow = () => {
+          if (!ORCH.active) { ORCH_RT.accSwitchInFlight = false; return; }
+          try { W.location.replace('https://' + HOST + '/user/login'); } catch (eGL1) {
+            try { W.location.assign('https://' + HOST + '/user/login'); } catch (eGL2) { ORCH_RT.accSwitchInFlight = false; }
+          }
+        };
+        let settled = false;
+        const finishSwitch = (resObj) => {
+          if (settled) return;
+          settled = true;
+          if (resObj && resObj.status === 403) {
+            ORCH_RT.accSwitchInFlight = false;
+            orchMarkExpiredAndSkip('Trang sự kiện đã đóng (403)');
+            return;
+          }
+          goLoginNow();
+        };
+        raw.st(() => finishSwitch(null), 2500);
+        try {
+          Promise.resolve(rawFetchBG(logoutUrl, { method: 'GET', credentials: 'include', redirect: 'manual' }))
+            .then((r) => finishSwitch(r))
+            .catch(() => finishSwitch(null));
+        } catch (eBGF) {
+          finishSwitch(null);
+        }
+        return;
+      }
     }
 
-    // 2) v2.2.0 CỔNG CHỜ WEB TẢI XONG HOÀN TOÀN: chỉ bắt đầu bước 1 (NV/Mở thẻ/Dự đoán) khi trang tải xong hẳn
-    if (isWaitPageLoadOn()) {
+    // 2) v2.2.0 CỔNG CHỜ WEB TẢI XONG HOÀN TOÀN: chỉ bắt đầu bước 1 (NV/Mở thẻ/Dự đoán) khi trang tải xong hẳn (trừ khi đã ở pha 'switch' chuẩn bị rời trang)
+    if (ORCH.phase !== 'switch' && isWaitPageLoadOn()) {
       const pr = checkPageReady();
       if (!pr.ready) {
         // Khi HTML đã complete (hoặc quá 3.5s) vẫn cho phép dò trang 403/hết hạn để tự lọc bỏ sớm
@@ -12294,8 +12447,8 @@
       }
     }
 
-    // 2b) v1.0 MULTI-ACC SWITCH GATE: đảm bảo mỗi subdomain đã đăng xuất acc cũ & đăng nhập ĐÚNG acc hiện tại trước khi chạy
-    if (ORCH.multiAccActive && ORCH.accRunId) {
+    // 2b) v1.0.2 MULTI-ACC SWITCH GATE: xác nhận đã đăng nhập ĐÚNG acc hiện tại trước khi chạy (KHÔNG chạy khi đang ở pha 'switch')
+    if (ORCH.multiAccActive && ORCH.accRunId && ORCH.phase !== 'switch') {
       const readyAgeAcc = now - (PAGE_READY.readyAt || PAGE_BOOT_AT);
       const curSiteAuth = siteAuthState();
       const curHostStage = (ORCH.accHostStage && ORCH.accHostStage[HOST]) ? ORCH.accHostStage[HOST] : null;
@@ -12307,12 +12460,13 @@
         netAuthState: NET.authState,
         pathname: String(location.pathname || '/'),
         readyAge: readyAgeAcc,
+        pageError: detectServerErrorPage(),
         now: now
       });
       if (accDec.action === 'redirect_login') {
         ORCH.note = orchAccPrefix() + targetMeta.code + ': ' + accDec.reason;
         orchRenderUI();
-        try { W.location.assign('https://' + HOST + '/user/login'); } catch (eAR1) {}
+        try { W.location.replace('https://' + HOST + '/user/login'); } catch (eAR1) { try { W.location.assign('https://' + HOST + '/user/login'); } catch (eAR2) {} }
         return;
       }
       if (accDec.action === 'wait') {
@@ -12361,6 +12515,7 @@
       if (accDec.action === 'mark_ready') {
         ORCH.accHostStage = ORCH.accHostStage || {};
         ORCH.accHostStage[HOST] = { runId: ORCH.accRunId, stage: 'ready', at: now };
+        ORCH_RT.accSwitchInFlight = false;
         // Reset bộ đếm nhiệm vụ trong ngày (DAY) riêng cho acc mới vừa đăng nhập
         DAY = { d: TODAY, claims: 0, opens: 0, done: null, mx: 0, my: 0 };
         saveDay();
@@ -12374,6 +12529,12 @@
         addLog('MULTI-ACC: ' + ORCH.note, 'good');
         orchRenderUI();
       } else if (accDec.action === 'skip_site') {
+        // v1.0.2 FIX DEADLOCK: đánh dấu stage='skipped' + siteEnteredAt trước khi sang pha 'switch' để Pha D chuyển web ngay!
+        ORCH.accHostStage = ORCH.accHostStage || {};
+        ORCH.accHostStage[HOST] = { runId: ORCH.accRunId, stage: 'skipped', at: now };
+        ORCH.siteEnteredAt = ORCH.siteEnteredAt || now;
+        ORCH_RT.bootSynced = true;
+        ORCH_RT.accSwitchInFlight = false;
         orchStopLocalEngines('Multi-Acc: bỏ qua ' + targetMeta.code);
         ORCH.results[HOST] = {
           code: targetMeta.code,
@@ -12384,12 +12545,13 @@
           note: 'Lỗi đổi Acc'
         };
         orchSetPhase('switch', orchAccPrefix() + targetMeta.code + ': ' + accDec.reason + ' -> chuyển web...');
+        raw.st(orchTick, 30);
         return;
       }
     }
 
-    // 3) Đang ở đúng trang đích & web đã tải xong hoàn toàn: khởi tạo mốc vào trang (hoặc đồng bộ lại sau reload/auth)
-    if (!ORCH.siteEnteredAt) {
+    // 3) Đang ở đúng trang đích & web đã tải xong hoàn toàn: khởi tạo mốc vào trang (trừ khi đã ở pha 'switch' chuẩn bị rời trang)
+    if (!ORCH.siteEnteredAt && ORCH.phase !== 'switch') {
       orchLockFreeOnly();
       orchStopLocalEngines();
       ORCH.siteEnteredAt = now;
@@ -12412,9 +12574,10 @@
       const firstPhase = ORCH.doMissions
         ? 'missions'
         : (ORCH.doCards ? 'cards' : (ORCH.doPred && HAS_PRED && (!HAS_QBV || ORCH.qbvAutoVote) ? 'pred' : 'switch'));
-      orchSetPhase(firstPhase, '[' + (ORCH.idx + 1) + '/' + rq.length + '] ' + targetMeta.code + ': web đã tải xong -> bắt đầu...');
+      orchSetPhase(firstPhase, orchAccPrefix() + '[' + (ORCH.idx + 1) + '/' + rq.length + '] ' + targetMeta.code + ': web đã tải xong -> bắt đầu...');
+      raw.st(orchTick, 30);
       return;
-    } else if (!ORCH_RT.bootSynced) {
+    } else if (!ORCH_RT.bootSynced && ORCH.phase !== 'switch') {
       // Sau khi trang vừa reload (deadWatch / auth.garena.com redirect) -> làm mới các mốc runtime kể từ lúc tải xong
       ORCH_RT.bootSynced = true;
       ORCH.siteEnteredAt = now;
@@ -12581,27 +12744,27 @@
           } else {
             try { W.location.assign('https://cyber.fconline.garena.vn/missions-cyber'); } catch (eCN) {}
           }
-          ORCH.note = '[' + (ORCH.idx + 1) + '/' + rq.length + '] ' + targetMeta.code + ': đang mở trang Nhiệm vụ (/missions-cyber)...';
+          ORCH.note = orchAccPrefix() + '[' + (ORCH.idx + 1) + '/' + rq.length + '] ' + targetMeta.code + ': đang mở trang Nhiệm vụ (/missions-cyber)...';
           orchRenderUI();
         }
         return;
       }
       if (legendsOpenNow) {
         ORCH.phaseEnteredAt = now;
-        ORCH.note = '[' + (ORCH.idx + 1) + '/' + rq.length + '] ' + targetMeta.code + ': đang tự chọn Huyền Thoại / thẻ VN +1...';
+        ORCH.note = orchAccPrefix() + '[' + (ORCH.idx + 1) + '/' + rq.length + '] ' + targetMeta.code + ': đang tự chọn Huyền Thoại / thẻ VN +1...';
         orchRenderUI();
         return;
       }
-      if (ORCH.doMissions && S.autoUpdate && !MC.done && !MC.running && phaseElapsed >= 250 && phaseElapsed < 7500) {
+      if (ORCH.doMissions && S.autoUpdate && !MC.done && !MC.running && phaseElapsed >= 0 && phaseElapsed < 7500) {
         try { missionCheckStart(true); } catch (eMC) {}
       }
       if (!ORCH.doMissions || !S.autoUpdate || MC.done || phaseElapsed >= 11000) {
         const nextP = ORCH.doCards
           ? 'cards'
           : (ORCH.doPred && HAS_PRED && (!HAS_QBV || ORCH.qbvAutoVote) ? 'pred' : 'switch');
-        orchSetPhase(nextP, targetMeta.code + ': xong NV -> ' + (nextP === 'cards' ? 'mở thẻ miễn phí' : nextP === 'pred' ? 'dự đoán' : 'chuyển web'));
+        orchSetPhase(nextP, orchAccPrefix() + targetMeta.code + ': xong NV -> ' + (nextP === 'cards' ? 'mở thẻ miễn phí' : nextP === 'pred' ? 'dự đoán' : 'chuyển web'));
       } else {
-        ORCH.note = '[' + (ORCH.idx + 1) + '/' + rq.length + '] ' + targetMeta.code + ': đang check nhiệm vụ (' + (phaseElapsed / 1000).toFixed(1) + 's)...';
+        ORCH.note = orchAccPrefix() + '[' + (ORCH.idx + 1) + '/' + rq.length + '] ' + targetMeta.code + ': đang check nhiệm vụ (' + (phaseElapsed / 1000).toFixed(1) + 's)...';
         orchRenderUI();
       }
       return;
@@ -12661,18 +12824,18 @@
 
       if (looksDone) {
         if (!ORCH_RT.zeroSince) ORCH_RT.zeroSince = now;
-        const stableNeed = ORCH_CLAIM_ONLY_HOSTS[HOST] ? 500 : 1200;
+        const stableNeed = ORCH_CLAIM_ONLY_HOSTS[HOST] ? 250 : 400;
         if (now - ORCH_RT.zeroSince >= stableNeed) {
           if (S.autoOn) stopAuto('AUTO SỰ KIỆN FCO: hết lượt miễn phí trên ' + targetMeta.code + '.', 'good');
           const nextP = (ORCH.doPred && HAS_PRED && (!HAS_QBV || ORCH.qbvAutoVote)) ? 'pred' : 'switch';
-          orchSetPhase(nextP, targetMeta.code + ': xong mở thẻ (' + engine.opens + ' lượt) -> ' + (nextP === 'pred' ? 'dự đoán' : 'chuyển web'));
+          orchSetPhase(nextP, orchAccPrefix() + targetMeta.code + ': xong mở thẻ (' + engine.opens + ' lượt) -> ' + (nextP === 'pred' ? 'dự đoán' : 'chuyển web'));
           return;
         }
       } else {
         ORCH_RT.zeroSince = 0;
       }
 
-      ORCH.note = '[' + (ORCH.idx + 1) + '/' + rq.length + '] ' + targetMeta.code + ': mở thẻ miễn phí' +
+      ORCH.note = orchAccPrefix() + '[' + (ORCH.idx + 1) + '/' + rq.length + '] ' + targetMeta.code + ': mở thẻ miễn phí' +
         (turns !== null ? (' (còn ' + turns + ' lượt)') : '') + ' | đã mở: ' + engine.opens;
       orchRenderUI();
       return;
@@ -12682,7 +12845,7 @@
     if (ORCH.phase === 'pred') {
       if (S.autoOn && !HAS_QBV) stopAuto('Chuyển sang dự đoán...', 'info');
       if (!HAS_PRED || (HAS_QBV && !ORCH.qbvAutoVote)) {
-        orchSetPhase('switch', targetMeta.code + ': bỏ qua dự đoán -> chuyển web...');
+        orchSetPhase('switch', orchAccPrefix() + targetMeta.code + ': bỏ qua dự đoán -> chuyển web...');
         return;
       }
       if (!ORCH_RT.startedPredHere) {
@@ -12711,15 +12874,15 @@
       if (predDone) {
         if (S.predOn) stopPred('AUTO SỰ KIỆN FCO: hoàn tất dự đoán trên ' + targetMeta.code + '.', 'good');
         if (HAS_QBV && S.qbvVote) { S.qbvVote = false; saveS(); syncUI(); }
-        orchSetPhase('switch', targetMeta.code + ': xong dự đoán (' + PRED.ok + ' kèo) -> chuyển web...');
+        orchSetPhase('switch', orchAccPrefix() + targetMeta.code + ': xong dự đoán (' + PRED.ok + ' kèo) -> chuyển web...');
         return;
       }
-      ORCH.note = '[' + (ORCH.idx + 1) + '/' + rq.length + '] ' + targetMeta.code + ': đang dự đoán (' + PRED.ok + ' thành công, ' + (phaseElapsed / 1000).toFixed(1) + 's)...';
+      ORCH.note = orchAccPrefix() + '[' + (ORCH.idx + 1) + '/' + rq.length + '] ' + targetMeta.code + ': đang dự đoán (' + PRED.ok + ' thành công, ' + (phaseElapsed / 1000).toFixed(1) + 's)...';
       orchRenderUI();
       return;
     }
 
-    // PHA D: LƯU KẾT QUẢ & CHUYỂN WEB TIẾP THEO (v2.1.0 TURBO: 650ms)
+    // PHA D: LƯU KẾT QUẢ & CHUYỂN WEB TIẾP THEO (v1.0.2: 200ms siêu mượt, xong HẾT mọi sự kiện của 1 acc mới sang acc kế)
     if (ORCH.phase === 'switch') {
       if (!ORCH.results[HOST]) {
         ORCH.results[HOST] = {
@@ -12735,7 +12898,7 @@
       if (!ORCH.autoSwitch) {
         ORCH.active = false;
         ORCH.phase = 'done';
-        ORCH.note = 'Xong ' + targetMeta.code + ' (đã tắt tự đổi web).';
+        ORCH.note = orchAccPrefix() + 'Xong ' + targetMeta.code + ' (đã tắt tự đổi web).';
         orchSave();
         orchRenderUI();
         return;
@@ -12747,10 +12910,10 @@
       const nextHost = rq[ORCH.idx + 1];
       const nextMeta = orchSiteMeta(nextHost);
       if (!ORCH.switchAt) {
-        ORCH.switchAt = now + 650; // v2.1.0 TURBO: 2500 -> 650ms
+        ORCH.switchAt = now + 200;
         orchSave();
       }
-      ORCH.note = 'Xong ' + targetMeta.code + ' -> mở ' + nextMeta.code + '...';
+      ORCH.note = orchAccPrefix() + 'Xong ' + targetMeta.code + ' (' + (ORCH.idx + 1) + '/' + rq.length + ') -> mở ' + nextMeta.code + '...';
       orchRenderUI();
       if (now >= ORCH.switchAt) {
         ORCH.idx++;
@@ -12937,11 +13100,11 @@
       P.wrap.style.right = '16px'; P.wrap.style.top = '16px';
     }
 
-    // ---- Header hợp nhất: AUTO SỰ KIỆN FCO v1.0.1 ----
+    // ---- Header hợp nhất: AUTO SỰ KIỆN FCO v1.0.2 ----
     const grip = el('span', { style: 'color:#7dffb0;font-size:14px;line-height:1;letter-spacing:1px;cursor:grab;', title: '⠿ Kéo thanh này để di chuyển panel - nhấp ĐÚP chuột = về góc trên phải' });
     grip.textContent = '⠿';
     const title = el('span', { style: 'font-weight:800;letter-spacing:.35px;font-size:12.5px;color:#7dffb0;white-space:nowrap;' });
-    title.textContent = 'AUTO SỰ KIỆN FCO v1.0.1';
+    title.textContent = 'AUTO SỰ KIỆN FCO v1.0.2';
     const mini = el('button', {
       style: 'background:#123527;border:none;color:#7dffb0;width:22px;height:22px;border-radius:6px;' +
         'cursor:pointer;font-weight:800;font-size:12px;line-height:1;',
@@ -14073,6 +14236,7 @@
     if (S.pgPaused && !S.autoOn) { S.pgPaused = false; S.autoOn = true; saveS(); }
     raw.st(doTick, 160);             // v2.1.0 TURBO: 800 -> 160ms (tôn trọng cổng chờ web tải xong v2.2.0)
     raw.si(predTick, 150);           // v2.1.0 TURBO: 300 -> 150ms
+    raw.st(orchTick, 20);            // v1.0.2: chạy orchTick ngay khi boot (đổi phiên ngầm siêu nhanh)
     raw.si(orchTick, 240);           // v2.1.0 TURBO: 1000 -> 240ms
     // v2.2.0: Chờ web tải xong hoàn toàn mới tự chạy CHECK NV & nút "Tắt hiệu ứng"
     const runAfterPageReady = (fn, fallbackMs) => {

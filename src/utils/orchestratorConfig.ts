@@ -311,7 +311,7 @@ export function computeConfigSignature(config: OrchestratorConfig): string {
     hash ^= payload.charCodeAt(i);
     hash = Math.imul(hash, 16777619);
   }
-  return `v1.0.1-${(hash >>> 0).toString(36)}`;
+  return `v1.0.2-${(hash >>> 0).toString(36)}`;
 }
 
 export const GITHUB_USERSCRIPT_URL =

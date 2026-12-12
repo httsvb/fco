@@ -12,6 +12,7 @@ import {
 interface ExtractedMultiAcc {
   parseAccountsBulk: (rawText: string) => Array<{ u: string; p: string; on: boolean }>;
   orchAccountSwitchDecision: (ctx: Record<string, unknown>) => { action: string; reason?: string };
+  orchPreReadySwitchAction: (ctx: Record<string, unknown>) => { action: string; reason?: string };
 }
 
 function loadUserscriptMultiAccHelpers(): { raw: string; helpers: ExtractedMultiAcc } {
@@ -21,7 +22,7 @@ function loadUserscriptMultiAccHelpers(): { raw: string; helpers: ExtractedMulti
   const end = raw.indexOf('/* __FCO_MULTI_ACC_END__ */');
   assert.ok(start >= 0 && end > start, 'Missing __FCO_MULTI_ACC_START__ markers in userscript');
   const factory = new Function(
-    `${raw.slice(start, end)}\nreturn { parseAccountsBulk, orchAccountSwitchDecision };`,
+    `${raw.slice(start, end)}\nreturn { parseAccountsBulk, orchAccountSwitchDecision, orchPreReadySwitchAction };`,
   ) as () => ExtractedMultiAcc;
   return { raw, helpers: factory() };
 }
@@ -212,6 +213,143 @@ test('orchAccountSwitchDecision transitions cleanly through logout -> login -> C
     }).action,
     'skip_site',
   );
+
+  // Server error page ("Something went wrong / Error ID") after login_sent >= 3.5s -> fast skip_site instead of 15s hang
+  assert.equal(
+    orchAccountSwitchDecision({
+      multiAccActive: true,
+      accRunId: 'run-2',
+      pathname: '/',
+      hostStage: { runId: 'run-2', stage: 'login_sent', at: 91000 },
+      siteAuth: 'unknown',
+      netAuthState: 'unknown',
+      readyAge: 1000,
+      pageError: true,
+      now: 95000,
+    }).action,
+    'skip_site',
+  );
+
+  // Regression guard for v1.0 deadlock: once hostStage is marked 'skipped' for this runId, MUST return 'proceed' so Phase D can switch sites!
+  assert.equal(
+    orchAccountSwitchDecision({
+      multiAccActive: true,
+      accRunId: 'run-2',
+      pathname: '/',
+      hostStage: { runId: 'run-2', stage: 'skipped', at: 110000 },
+      siteAuth: 'unknown',
+      netAuthState: 'unknown',
+      readyAge: 8000,
+      now: 110300,
+    }).action,
+    'proceed',
+  );
+});
+
+test('orchPreReadySwitchAction performs fast background logout before checkPageReady and never blocks switch phase', () => {
+  const { raw, helpers } = loadUserscriptMultiAccHelpers();
+  const { orchPreReadySwitchAction } = helpers;
+
+  // Single-account mode -> none
+  assert.equal(
+    orchPreReadySwitchAction({ multiAccActive: false, accRunId: '', phase: 'missions', pathname: '/' }).action,
+    'none',
+  );
+
+  // Phase 'switch' -> NEVER block Phase D navigation!
+  assert.equal(
+    orchPreReadySwitchAction({
+      multiAccActive: true,
+      accRunId: 'run-2',
+      phase: 'switch',
+      pathname: '/',
+      hostStage: null,
+    }).action,
+    'none',
+  );
+
+  // Django /accounts/login -> redirect_login immediately
+  assert.equal(
+    orchPreReadySwitchAction({
+      multiAccActive: true,
+      accRunId: 'run-1',
+      phase: 'missions',
+      pathname: '/accounts/login/',
+      hostStage: null,
+    }).action,
+    'redirect_login',
+  );
+
+  // First visit on host in current accRunId -> bg_logout_and_login immediately before checkPageReady()
+  assert.equal(
+    orchPreReadySwitchAction({
+      multiAccActive: true,
+      accRunId: 'run-1',
+      phase: 'missions',
+      pathname: '/',
+      hostStage: null,
+      inFlight: false,
+    }).action,
+    'bg_logout_and_login',
+  );
+
+  // Previous accRunId stage on same host -> triggers fresh bg_logout_and_login for new account
+  assert.equal(
+    orchPreReadySwitchAction({
+      multiAccActive: true,
+      accRunId: 'run-2',
+      phase: 'missions',
+      pathname: '/',
+      hostStage: { runId: 'run-1', stage: 'ready', at: 1000 },
+      inFlight: false,
+    }).action,
+    'bg_logout_and_login',
+  );
+
+  // While background logout fetch is in flight -> wait_switch
+  assert.equal(
+    orchPreReadySwitchAction({
+      multiAccActive: true,
+      accRunId: 'run-2',
+      phase: 'missions',
+      pathname: '/',
+      hostStage: { runId: 'run-2', stage: 'login_sent', at: 2000 },
+      inFlight: true,
+    }).action,
+    'wait_switch',
+  );
+
+  // Legacy logout_sent stage -> goto_login immediately
+  assert.equal(
+    orchPreReadySwitchAction({
+      multiAccActive: true,
+      accRunId: 'run-2',
+      phase: 'missions',
+      pathname: '/',
+      hostStage: { runId: 'run-2', stage: 'logout_sent', at: 2000 },
+      inFlight: false,
+    }).action,
+    'goto_login',
+  );
+
+  // Returned from auth.garena.com (login_sent) or already ready/skipped -> fall through to checkPageReady once
+  for (const stage of ['login_sent', 'ready', 'skipped']) {
+    assert.equal(
+      orchPreReadySwitchAction({
+        multiAccActive: true,
+        accRunId: 'run-2',
+        phase: 'missions',
+        pathname: '/',
+        hostStage: { runId: 'run-2', stage, at: 3000 },
+        inFlight: false,
+      }).action,
+      'none',
+    );
+  }
+
+  // Fast auth submit helper & 200ms poll exist in userscript
+  assert.ok(raw.includes('function scheduleFastClick('));
+  assert.ok(raw.includes('const POLL_MS = 200'));
 });
 
 test('public GitHub userscript keeps accounts array empty so no credentials are ever published', () => {
@@ -221,7 +359,7 @@ test('public GitHub userscript keeps accounts array empty so no credentials are 
   const cfgBlock = raw.slice(cfgStart, cfgEnd);
   assert.ok(cfgBlock.includes('multiAccEnabled: false'));
   assert.ok(cfgBlock.includes('accounts: []'));
-  assert.ok(cfgBlock.includes("configSig: 'v1.0.1-default'"));
+  assert.ok(cfgBlock.includes("configSig: 'v1.0.2-default'"));
 });
 
 test('resolveAuthCred reads saved Multi-Acc credentials directly on auth.garena.com without needing badge LƯU', () => {
