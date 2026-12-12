@@ -13,7 +13,7 @@ import {
 import { formatBytes, parseUserscriptMeta } from './utils/scriptParser';
 
 const SCRIPT_URL = '/assets/aistudio/fc_9b29d545.txt';
-const DOWNLOAD_FILENAME = 'auto-su-kien-fco-v2.2.9.user.js';
+const DOWNLOAD_FILENAME = 'auto-su-kien-fco-v1.0.user.js';
 
 const SETUP_STEPS = [
   {
@@ -24,12 +24,12 @@ const SETUP_STEPS = [
   {
     title: 'Cài 1 lần trên Violentmonkey / Tampermonkey qua GitHub (tự cập nhật)',
     detail:
-      'Sau khi bấm Push changes to GitHub trên AI Studio, mở link GitHub Raw của file auto-su-kien-fco.user.js (hoặc dán link đó vào mục Cài từ URL trong Violentmonkey). Từ các lần sau khi có bản mới đẩy lên GitHub, Violentmonkey sẽ tự kiểm tra @updateURL và tự cập nhật — không cần copy/dán lại code thủ công.',
+      'Sau khi bấm Push changes to GitHub trên AI Studio, mở link GitHub Raw của file auto-su-kien-fco.user.js (hoặc dán link đó vào mục Cài từ URL trong Violentmonkey). Từ các lần sau khi có bản mới đẩy lên GitHub (v1.1, v1.2...), Violentmonkey tự kiểm tra @updateURL và tự cập nhật.',
   },
   {
-    title: 'Một nút duy nhất — Không xung đột, chạy siêu tốc',
+    title: 'Chạy nhiều tài khoản (Multi-Acc) an toàn ngay trong panel',
     detail:
-      'Mở trang bất kỳ trong danh sách rồi bấm BẮT ĐẦU AUTO SỰ KIỆN FCO (hoặc phím T). Panel hợp nhất gom đủ Check NV, Mở thẻ + cắt 100% animation, Dự đoán và Tự đổi web vào cùng 1 luồng tuần tự nhanh gọn, khóa chéo chống đụng nhau.',
+      'Mở ngăn Nhiều tài khoản (Multi-Acc) ngay trên bảng điều khiển của tool để nhập từng tài khoản hoặc dán hàng loạt tk|mk. Danh sách chỉ lưu cục bộ trong Violentmonkey trên máy bạn — tool tự đăng xuất acc cũ, đăng nhập acc mới qua auth.garena.com, nhận hết sự kiện rồi đổi tiếp sang acc kế tiếp.',
   },
 ];
 
@@ -247,10 +247,18 @@ export default function App() {
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-6 border-b border-slate-200">
           <div className="space-y-1.5 min-w-0">
             <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 text-balance">
-              AUTO SỰ KIỆN FCO v{meta?.version || '2.2.9'}
+              AUTO SỰ KIỆN FCO v{meta?.version || '1.0'}
             </h1>
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500 tabular-nums">
               <span>{config.queue.length} sự kiện trong chuỗi</span>
+              {config.accounts.length > 0 && (
+                <>
+                  <span aria-hidden="true">·</span>
+                  <span className="text-emerald-700 font-medium">
+                    {config.accounts.filter((a) => a.on).length}/{config.accounts.length} tài khoản
+                  </span>
+                </>
+              )}
               <span aria-hidden="true">·</span>
               <span>
                 {probing
@@ -348,10 +356,10 @@ export default function App() {
           <section className="bg-white border border-slate-200 rounded-xl divide-y divide-slate-200">
             <div className="p-6">
               <h2 className="text-lg font-semibold text-slate-900">
-                Cách hoạt động AUTO SỰ KIỆN FCO v2.2.9
+                Cách hoạt động AUTO SỰ KIỆN FCO v{meta?.version || '1.0'}
               </h2>
               <p className="mt-1 text-sm text-slate-600">
-                Công cụ tự kiểm tra hạn từng sự kiện trực tiếp từ máy chủ Garena để lọc bỏ trang đã kết thúc, đồng bộ cấu hình qua <span className="font-mono text-slate-800">GM_getValue / GM_setValue</span> và gắn sẵn <span className="font-mono text-slate-800">@updateURL / @downloadURL</span> để Violentmonkey tự cập nhật từ GitHub <span className="font-mono text-slate-800">httsvb/fco</span>.
+                Công cụ tự kiểm tra hạn từng sự kiện trực tiếp từ máy chủ Garena để lọc bỏ trang đã kết thúc, hỗ trợ chạy tuần tự nhiều tài khoản Garena (lưu cục bộ qua <span className="font-mono text-slate-800">GM_getValue / GM_setValue</span>) và gắn sẵn <span className="font-mono text-slate-800">@updateURL / @downloadURL</span> để Violentmonkey tự cập nhật từ GitHub <span className="font-mono text-slate-800">httsvb/fco</span>.
               </p>
             </div>
             {SETUP_STEPS.map((item, idx) => (

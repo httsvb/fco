@@ -143,13 +143,15 @@ test('active general events (dcss, legends, bilac, fcpro, skht, epl) default ON 
   }
 });
 
-test('buildCustomizedUserscript injects valid JS into real v2.2.9 userscript and resolves CYBER /missions-cyber entry URL', () => {
+test('buildCustomizedUserscript injects valid JS (including Multi-Acc list) into real v1.0 userscript and resolves CYBER /missions-cyber entry URL', () => {
   assert.equal(getEventEntryUrl('cyber.fconline.garena.vn'), 'https://cyber.fconline.garena.vn/missions-cyber');
   assert.equal(getEventEntryUrl('dcss.fconline.garena.vn'), 'https://dcss.fconline.garena.vn/');
   const scriptPath = path.resolve(process.cwd(), 'public/assets/aistudio/fc_9b29d545.txt');
   const template = fs.readFileSync(scriptPath, 'utf8');
 
   assert.equal(DEFAULT_ORCH_CONFIG.waitPageLoad, true);
+  assert.equal(DEFAULT_ORCH_CONFIG.multiAccEnabled, false);
+  assert.deepEqual(DEFAULT_ORCH_CONFIG.accounts, []);
 
   const customConfig = {
     ...DEFAULT_ORCH_CONFIG,
@@ -160,15 +162,24 @@ test('buildCustomizedUserscript injects valid JS into real v2.2.9 userscript and
     maxMinPerSite: 8,
     loopMinutes: 0,
     autoStartOnBoot: true,
+    multiAccEnabled: true,
+    accounts: [
+      { u: 'demo_acc_1', p: 'secret1', on: true },
+      { u: 'demo_acc_2', p: 'secret2', on: false },
+    ],
   };
 
   const generated = buildCustomizedUserscript(template, customConfig);
   const expectedSig = computeConfigSignature(customConfig);
 
+  assert.ok(expectedSig.startsWith('v1.0-'));
   assert.ok(generated.includes(expectedSig));
   assert.ok(generated.includes('"waitPageLoad": true'));
   assert.ok(generated.includes('"autoFilterExpired": true'));
   assert.ok(generated.includes('"loopMinutes": 0'));
+  assert.ok(generated.includes('"multiAccEnabled": true'));
+  assert.ok(generated.includes('"demo_acc_1"'));
+  assert.ok(generated.includes('"demo_acc_2"'));
   assert.ok(
     generated.indexOf('"epl.fconline.garena.vn"') <
       generated.indexOf('"allstar.fconline.garena.vn"'),

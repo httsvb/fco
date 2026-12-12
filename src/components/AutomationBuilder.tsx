@@ -23,6 +23,7 @@ import {
   moveEventInQueue,
   toggleEventInQueue,
 } from '../utils/orchestratorConfig';
+import { MultiAccountSection } from './MultiAccountSection';
 
 interface AutomationBuilderProps {
   config: OrchestratorConfig;
@@ -148,10 +149,11 @@ export function AutomationBuilder({
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-      <section
-        aria-label="Chọn sự kiện và thứ tự chạy"
-        className="lg:col-span-7 bg-white border border-slate-200 rounded-xl overflow-hidden"
-      >
+      <div className="lg:col-span-7 space-y-6">
+        <section
+          aria-label="Chọn sự kiện và thứ tự chạy"
+          className="bg-white border border-slate-200 rounded-xl overflow-hidden"
+        >
         <div className="p-5 border-b border-slate-200 space-y-3">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
@@ -402,7 +404,16 @@ export function AutomationBuilder({
             </div>
           )}
         </div>
-      </section>
+        </section>
+
+        <MultiAccountSection
+          enabled={config.multiAccEnabled}
+          accounts={config.accounts}
+          onChange={({ multiAccEnabled, accounts }) =>
+            onChange({ ...config, multiAccEnabled, accounts })
+          }
+        />
+      </div>
 
       <aside className="lg:col-span-5 space-y-6">
         <section
@@ -414,7 +425,7 @@ export function AutomationBuilder({
               Quy trình tự động trên mỗi web
             </h2>
             <p className="text-xs text-slate-500 mt-0.5">
-              Cấu hình này được nhúng trực tiếp vào file AUTO SỰ KIỆN FCO v2.2.9 khi bạn tải hoặc sao chép.
+              Cấu hình này được nhúng trực tiếp vào file AUTO SỰ KIỆN FCO v1.0 khi bạn tải hoặc sao chép.
             </p>
           </div>
 

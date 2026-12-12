@@ -1,4 +1,5 @@
 import type { EventStatusInfo } from './eventStatus';
+import type { FcoAccountItem } from './multiAccount';
 
 export interface FcoEventItem {
   host: string;
@@ -24,6 +25,8 @@ export interface OrchestratorConfig {
   maxMinPerSite: number;
   loopMinutes: number;
   autoStartOnBoot: boolean;
+  multiAccEnabled: boolean;
+  accounts: FcoAccountItem[];
 }
 
 export type PresetId = 'active-only' | 'all' | 'with-pred' | 'free-only' | 'none';
@@ -213,6 +216,8 @@ export const DEFAULT_ORCH_CONFIG: OrchestratorConfig = {
   maxMinPerSite: 5,
   loopMinutes: 0,
   autoStartOnBoot: false,
+  multiAccEnabled: false,
+  accounts: [],
 };
 
 export function filterExpiredFromQueue(
@@ -281,6 +286,11 @@ export function moveEventInQueue(
 }
 
 export function computeConfigSignature(config: OrchestratorConfig): string {
+  const cleanAccounts = Array.isArray(config.accounts)
+    ? config.accounts
+        .filter((a) => a && String(a.u || '').trim() && String(a.p || ''))
+        .map((a) => ({ u: String(a.u).trim(), on: a.on !== false }))
+    : [];
   const payload = JSON.stringify({
     q: config.queue,
     wl: config.waitPageLoad,
@@ -293,13 +303,15 @@ export function computeConfigSignature(config: OrchestratorConfig): string {
     mx: config.maxMinPerSite,
     lp: config.loopMinutes,
     ab: config.autoStartOnBoot,
+    ma: Boolean(config.multiAccEnabled),
+    ac: cleanAccounts,
   });
   let hash = 2166136261;
   for (let i = 0; i < payload.length; i++) {
     hash ^= payload.charCodeAt(i);
     hash = Math.imul(hash, 16777619);
   }
-  return `v2.2.9-${(hash >>> 0).toString(36)}`;
+  return `v1.0-${(hash >>> 0).toString(36)}`;
 }
 
 export const GITHUB_USERSCRIPT_URL =
@@ -322,8 +334,22 @@ export function buildCustomizedUserscript(
     (h, idx, arr) => VALID_HOST_SET.has(h) && arr.indexOf(h) === idx,
   );
 
+  const sanitizedAccounts = Array.isArray(config.accounts)
+    ? config.accounts
+        .filter((a) => a && String(a.u || '').trim() && String(a.p || ''))
+        .map((a) => ({
+          u: String(a.u).trim(),
+          p: String(a.p),
+          on: a.on !== false,
+        }))
+    : [];
+
   const defaultsObject = {
-    configSig: computeConfigSignature({ ...config, queue: sanitizedQueue }),
+    configSig: computeConfigSignature({
+      ...config,
+      queue: sanitizedQueue,
+      accounts: sanitizedAccounts,
+    }),
     queue: sanitizedQueue,
     waitPageLoad: config.waitPageLoad !== false,
     doMissions: Boolean(config.doMissions),
@@ -335,6 +361,8 @@ export function buildCustomizedUserscript(
     maxMinPerSite: Math.max(1, Math.min(30, Math.round(Number(config.maxMinPerSite) || 5))),
     loopMinutes: Math.max(0, Math.min(1440, Math.round(Number(config.loopMinutes) || 0))),
     autoStartOnBoot: Boolean(config.autoStartOnBoot),
+    multiAccEnabled: Boolean(config.multiAccEnabled && sanitizedAccounts.length > 0),
+    accounts: sanitizedAccounts,
   };
 
   const formattedJson = JSON.stringify(defaultsObject, null, 2)

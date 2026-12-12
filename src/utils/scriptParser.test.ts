@@ -9,7 +9,7 @@ import {
   searchLines,
 } from './scriptParser.ts';
 
-test('parseUserscriptMeta parses real v2.2.9 AUTO SỰ KIỆN FCO userscript header and GitHub Violentmonkey auto-update parity', () => {
+test('parseUserscriptMeta parses real v1.0 AUTO SỰ KIỆN FCO userscript header and GitHub Violentmonkey auto-update parity', () => {
   const scriptPath = path.resolve(process.cwd(), 'public/assets/aistudio/fc_9b29d545.txt');
   const rootUserJsPath = path.resolve(process.cwd(), 'auto-su-kien-fco.user.js');
   const content = fs.readFileSync(scriptPath, 'utf8');
@@ -17,10 +17,12 @@ test('parseUserscriptMeta parses real v2.2.9 AUTO SỰ KIỆN FCO userscript hea
   assert.equal(rootContent, content, 'Root auto-su-kien-fco.user.js must stay byte-for-byte synced with public/assets/aistudio/fc_9b29d545.txt');
   const meta = parseUserscriptMeta(content);
 
-  assert.equal(meta.version, '2.2.9');
+  assert.equal(meta.version, '1.0');
   assert.equal(meta.downloadUrl, 'https://raw.githubusercontent.com/httsvb/fco/main/auto-su-kien-fco.user.js');
   assert.equal(meta.updateUrl, 'https://raw.githubusercontent.com/httsvb/fco/main/auto-su-kien-fco.user.js');
   assert.equal(meta.author, 'Super Z');
+  assert.ok(content.includes('function orchAccountSwitchDecision('));
+  assert.ok(content.includes('function orchAdvanceAccount('));
   assert.ok(meta.name.includes('AUTO SỰ KIỆN FCO'));
   assert.ok(meta.name.includes('DCSS'));
   assert.ok(meta.name.includes('LEGENDS'));
