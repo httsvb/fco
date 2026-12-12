@@ -255,7 +255,7 @@
       let lastPointer = 0, retryTimer = 0; // v1.9.16: mốc chạm gần nhất (tap = user gesture thật) + id chuỗi retry hủy được
       let errPauseUntil = 0, gaveUp = false, cdTimer = null, fastTimer = null, watchdogAt = 0; // v1.0.2: thêm fastTimer cho bấm nhanh khi chuỗi AUTO đang chạy
       function clearCountdown() {
-        clearCountdown();
+        if (cdTimer) { clearInterval(cdTimer); cdTimer = null; }
         if (fastTimer) { clearTimeout(fastTimer); fastTimer = null; }
       }
       function isOrchRunning() {
@@ -14236,7 +14236,6 @@
     if (S.pgPaused && !S.autoOn) { S.pgPaused = false; S.autoOn = true; saveS(); }
     raw.st(doTick, 160);             // v2.1.0 TURBO: 800 -> 160ms (tôn trọng cổng chờ web tải xong v2.2.0)
     raw.si(predTick, 150);           // v2.1.0 TURBO: 300 -> 150ms
-    raw.st(orchTick, 20);            // v1.0.2: chạy orchTick ngay khi boot (đổi phiên ngầm siêu nhanh)
     raw.st(orchTick, 20);            // v1.0.2: chạy orchTick ngay khi boot (đổi phiên ngầm siêu nhanh)
     raw.si(orchTick, 240);           // v2.1.0 TURBO: 1000 -> 240ms
     // v2.2.0: Chờ web tải xong hoàn toàn mới tự chạy CHECK NV & nút "Tắt hiệu ứng"
