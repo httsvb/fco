@@ -1,0 +1,728 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+
+interface AuthDecisionResult {
+  action: 'proceed' | 'wait' | 'click_login' | 'skip';
+  reason?: string;
+}
+
+interface ExtractedV221 {
+  orchAuthDecision: (ctx: Record<string, unknown>) => AuthDecisionResult;
+  orchCardsShouldExit: (ctx: Record<string, unknown>) => boolean;
+  animIsGsapTicker: (cb: unknown) => boolean;
+}
+
+function loadV221Helpers(): { raw: string; helpers: ExtractedV221 } {
+  const scriptPath = path.resolve(process.cwd(), 'public/assets/aistudio/fc_9b29d545.txt');
+  const raw = fs.readFileSync(scriptPath, 'utf8');
+
+  const dStart = raw.indexOf('/* __FCO_ORCH_DECISION_START__ */');
+  const dEnd = raw.indexOf('/* __FCO_ORCH_DECISION_END__ */');
+  assert.ok(dStart >= 0 && dEnd > dStart, 'Missing ORCH_DECISION markers in userscript');
+
+  const gStart = raw.indexOf('/* __FCO_GSAP_TICKER_START__ */');
+  const gEnd = raw.indexOf('/* __FCO_GSAP_TICKER_END__ */');
+  assert.ok(gStart >= 0 && gEnd > gStart, 'Missing GSAP_TICKER markers in userscript');
+
+  const snippet = `${raw.slice(dStart, dEnd)}\n${raw.slice(gStart, gEnd)}\nreturn { orchAuthDecision, orchCardsShouldExit, animIsGsapTicker };`;
+  const factory = new Function(snippet) as () => ExtractedV221;
+  return { raw, helpers: factory() };
+}
+
+test('v2.2.1 orchAuthDecision eliminates 240ms login self-skip race and honors readyAge grace', () => {
+  const { helpers } = loadV221Helpers();
+  const { orchAuthDecision } = helpers;
+
+  // Logged in -> proceed immediately
+  assert.equal(
+    orchAuthDecision({
+      orchAuth: 'in',
+      netAuthState: 'in',
+      readyAge: 100,
+      now: 10000,
+      loginClickSentAt: 0,
+      priorLoginFailed: false,
+      mcBounceBlocked: false,
+      hasLoginBtn: false,
+    }).action,
+    'proceed',
+  );
+
+  // Immediately after waitPageLoad finishes (readyAge = 500ms), wait for SPA session hydration
+  assert.equal(
+    orchAuthDecision({
+      orchAuth: 'out',
+      netAuthState: 'unknown',
+      readyAge: 500,
+      now: 10500,
+      loginClickSentAt: 0,
+      priorLoginFailed: false,
+      mcBounceBlocked: false,
+      hasLoginBtn: true,
+    }).action,
+    'wait',
+  );
+
+  // After grace (or when API explicitly says out), click login once
+  assert.equal(
+    orchAuthDecision({
+      orchAuth: 'out',
+      netAuthState: 'out',
+      readyAge: 500,
+      now: 11000,
+      loginClickSentAt: 0,
+      priorLoginFailed: false,
+      mcBounceBlocked: false,
+      hasLoginBtn: true,
+    }).action,
+    'click_login',
+  );
+
+  // 240ms AFTER clicking login on THIS page load -> MUST WAIT, never self-skip!
+  assert.equal(
+    orchAuthDecision({
+      orchAuth: 'out',
+      netAuthState: 'out',
+      readyAge: 740,
+      now: 11240,
+      loginClickSentAt: 11000,
+      priorLoginFailed: false,
+      mcBounceBlocked: false,
+      hasLoginBtn: true,
+    }).action,
+    'wait',
+  );
+
+  // 11.5s after clicking login -> still waiting for slow mobile redirect
+  assert.equal(
+    orchAuthDecision({
+      orchAuth: 'out',
+      netAuthState: 'out',
+      readyAge: 12000,
+      now: 22500,
+      loginClickSentAt: 11000,
+      priorLoginFailed: false,
+      mcBounceBlocked: false,
+      hasLoginBtn: true,
+    }).action,
+    'wait',
+  );
+
+  // 12.1s after clicking login with no navigation -> safely skip so queue never hangs
+  assert.equal(
+    orchAuthDecision({
+      orchAuth: 'out',
+      netAuthState: 'out',
+      readyAge: 12600,
+      now: 23100,
+      loginClickSentAt: 11000,
+      priorLoginFailed: false,
+      mcBounceBlocked: false,
+      hasLoginBtn: true,
+    }).action,
+    'skip',
+  );
+
+  // Prior load already tried login and bounced back -> skip without infinite loop
+  assert.equal(
+    orchAuthDecision({
+      orchAuth: 'out',
+      netAuthState: 'out',
+      readyAge: 5000,
+      now: 30000,
+      loginClickSentAt: 0,
+      priorLoginFailed: true,
+      mcBounceBlocked: false,
+      hasLoginBtn: true,
+    }).action,
+    'skip',
+  );
+});
+
+test('v2.2.1 orchCardsShouldExit blocks exit while Legends onboarding modal is open and waits post-mission turns', () => {
+  const { helpers } = loadV221Helpers();
+  const { orchCardsShouldExit } = helpers;
+
+  const base = {
+    skhtBusy: false,
+    isSpinning: false,
+    hasPopup: false,
+    mcRunning: false,
+    hasMilestoneClaim: false,
+    legendsModalOpen: false,
+    turns: 0,
+    noTurnHold: false,
+    hasPlayBtn: true,
+    autoOn: false,
+    claimOnly: false,
+    pageAge: 6000,
+    phaseElapsed: 3500,
+    idleAfterActivity: 2500,
+  };
+
+  // Legends modal open -> NEVER skip Legends!
+  assert.equal(orchCardsShouldExit({ ...base, legendsModalOpen: true }), false);
+
+  // Turns === 0 too soon after entering cards phase (still settling after mission API) -> wait
+  assert.equal(orchCardsShouldExit({ ...base, phaseElapsed: 2200, idleAfterActivity: 1800 }), false);
+
+  // Turns === 0 settled after >= 2800ms phase & >= 2000ms idle -> exit cleanly
+  assert.equal(orchCardsShouldExit(base), true);
+
+  // Still has turns > 0 -> NEVER exit
+  assert.equal(orchCardsShouldExit({ ...base, turns: 3 }), false);
+});
+
+test('v2.2.1 animIsGsapTicker detects real Legends GSAP 3 ticker and finishes 3.2s timeline in 1 frame without skewing wall-clock Date.now', () => {
+  const { helpers } = loadV221Helpers();
+  const { animIsGsapTicker } = helpers;
+
+  // Normal rAF callback is NOT mistaken for GSAP ticker
+  assert.equal(animIsGsapTicker(function renderLoop(ts: number) { return ts; }), false);
+
+  // Exact GSAP 3 core ticker shape from Garena Legends Home-Ba_vBG-m.js
+  let realClock = 1_700_000_000_000;
+  let gsapSkew = 0;
+  let takeOne = false;
+  let suppressRaf = false;
+  let rafSchedules = 0;
+  let observedWallClockInComplete = 0;
+  let completed = false;
+
+  const patchedDateNow = () => {
+    const t = realClock;
+    if (takeOne) {
+      takeOne = false;
+      return t + gsapSkew;
+    }
+    return t;
+  };
+
+  const mockRaf = (cb: () => void) => {
+    void cb;
+    if (suppressRaf) return 999;
+    rafSchedules++;
+    return rafSchedules;
+  };
+
+  // Build GSAP 3 ticker replica using exact Home-Ba_vBG-m.js formula (t=500, e=33 lagSmoothing)
+  const n = patchedDateNow;
+  const t = 500;
+  const e = 33;
+  let o = n();
+  let i = o;
+  const s = 1000 / 240;
+  let a = s;
+  const u = { time: 0, frame: 0 };
+  const r: Array<(timeSec: number) => void> = [
+    (timeSec) => {
+      if (!completed && timeSec >= 3.2) {
+        completed = true;
+        // Downstream callback calling Date.now() MUST see unmodified wall-clock time!
+        observedWallClockInComplete = patchedDateNow();
+      }
+    },
+  ];
+  const p = function p(m?: boolean) {
+    const v = n() - i;
+    const w = m === true;
+    let O = 0;
+    if (v > t || v < 0) o += v - e;
+    i += v;
+    let I = i - o;
+    const d = I - a;
+    if (d > 0 || w) {
+      ++u.frame;
+      const _delta = I - u.time * 1000;
+      void _delta;
+      u.time = I = I / 1000;
+      a += d + (d >= s ? 4 : s - d);
+      O = 1;
+    }
+    if (!w) mockRaf(p);
+    if (O) {
+      for (let h = 0; h < r.length; h++) r[h](I);
+    }
+  };
+
+  // Must match real GSAP ticker signature
+  assert.equal(animIsGsapTicker(p), true);
+
+  // Simulate ONE single real animation frame (+16ms) running our 10x420ms sub-tick loop
+  realClock += 16;
+  for (let k = 0; k < 10; k++) {
+    gsapSkew += 420;
+    suppressRaf = k < 9;
+    takeOne = true;
+    try {
+      p();
+    } finally {
+      takeOne = false;
+      suppressRaf = false;
+    }
+  }
+
+  // 3.2s Legends card-opening timeline finished completely in 1 single frame!
+  assert.equal(completed, true);
+  assert.ok(u.time >= 4.0, `Expected GSAP timeline time >= 4.0s after 1 frame, got ${u.time}`);
+  // Only 1 real rAF scheduled at the end of the 10 sub-ticks (no duplicate loops!)
+  assert.equal(rafSchedules, 1);
+  // Wall-clock Date.now() inside onComplete was 100% untouched!
+  assert.equal(observedWallClockInComplete, realClock);
+});
+
+test('v2.2.1 DCSS parity: zero leftover hardcoded HOST === ncss.fconline.garena.vn checks outside IS_NCSS_TPL definition', () => {
+  const { raw } = loadV221Helpers();
+  const lines = raw.split(/\r?\n/);
+  const hardcoded = lines
+    .map((line, idx) => ({ line, num: idx + 1 }))
+    .filter(
+      ({ line }) =>
+        /HOST\s*===\s*'ncss\.fconline\.garena\.vn'/.test(line) &&
+        !/const IS_NCSS_TPL\s*=/.test(line),
+    );
+  assert.deepEqual(hardcoded, []);
+});
+
+test('v2.2.2 isSafeRewardPopup auto-dismisses Legends final reward/BINGO popups and strictly rejects dangerous/cancel dialogs', () => {
+  const { raw } = loadV221Helpers();
+  const startIdx = raw.indexOf('const PG_DANGER_CONFIRM_RE =');
+  const endIdx = raw.indexOf('function pgDismissSafeConfirm(el)');
+  assert.ok(startIdx >= 0 && endIdx > startIdx, 'Missing popup guard block in userscript');
+
+  const block = raw.slice(startIdx, endIdx);
+  const makeEvaluator = (host: string) => {
+    const fn = new Function(
+      'HOST',
+      'STOP_RE',
+      'PG_TCSS_RESULT_SEL',
+      'isDeadSessionText',
+      'visible',
+      'isDisabled',
+      'textOf',
+      `${block}\nreturn { isSafeRewardPopup, isSafeAutoDismissPopup };`,
+    ) as (
+      host: string,
+      stopRe: RegExp,
+      tcssSel: string,
+      isDead: (t: string) => boolean,
+      visible: (el: unknown) => boolean,
+      isDisabled: (el: unknown) => boolean,
+      textOf: (el: unknown) => string,
+    ) => {
+      isSafeRewardPopup: (text: string, el?: unknown) => boolean;
+      isSafeAutoDismissPopup: (text: string, el?: unknown) => boolean;
+    };
+    return fn(
+      host,
+      /(hết lượt|không đủ lượt|sự kiện đã kết thúc)/i,
+      '.modal-received-gift',
+      (t: string) => /unauthorized|hết phiên/i.test(t),
+      () => true,
+      () => false,
+      (el: unknown) => String((el as { text?: string })?.text || ''),
+    );
+  };
+
+  const makeMockModal = (opts: {
+    hasCancel?: boolean;
+    cancelText?: string;
+    rewardClass?: boolean;
+    drapGift?: boolean;
+  } = {}) => ({
+    matches: (sel: string) =>
+      (Boolean(opts.rewardClass) && sel.includes('.result-reward')) ||
+      (Boolean(opts.drapGift) && sel.includes('.modal-drap-gift')),
+    querySelector: (sel: string) =>
+      (Boolean(opts.rewardClass) && sel.includes('.result-reward')) ||
+      (Boolean(opts.drapGift) && sel.includes('.modal-drap-gift'))
+        ? {}
+        : null,
+    querySelectorAll: () =>
+      opts.hasCancel
+        ? [
+            {
+              classList: { contains: (c: string) => c === 'swal2-cancel' },
+              text: opts.cancelText || 'Hủy',
+            },
+          ]
+        : [{ classList: { contains: () => false }, text: 'XÁC NHẬN' }],
+  });
+
+  // 1) Exact Legends screenshot final-spin reward modal -> MUST be accepted so it never deadlocks
+  const legends = makeEvaluator('legends.fconline.garena.vn');
+  assert.equal(
+    legends.isSafeRewardPopup(
+      'CHÚC MỪNG BẠN ĐÃ NHẬN ĐƯỢC GÓI 26UP, UC, SPT, PTG, WG 120+ (1~3) XÁC NHẬN',
+      makeMockModal({ rewardClass: true }),
+    ),
+    true,
+  );
+  // 2) Legends BINGO! reward containing the word "LEGEND" in the card name -> MUST be accepted
+  assert.equal(
+    legends.isSafeRewardPopup(
+      'BINGO! BẠN ĐÃ NHẬN ĐƯỢC GÓI VN LEGEND MATCH 120+ XÁC NHẬN',
+      makeMockModal({ rewardClass: true }),
+    ),
+    true,
+  );
+  // 3) Legends dangerous modals (Legend selection, player selection, shop exchange, QR) -> MUST be rejected
+  assert.equal(
+    legends.isSafeRewardPopup('Lựa chọn huyền thoại - Bạn sẽ không thể đổi Legend sau khi xác nhận'),
+    false,
+  );
+  assert.equal(
+    legends.isSafeRewardPopup('Chúc mừng! Xác nhận đổi quà bằng 500 điểm?'),
+    false,
+  );
+  assert.equal(
+    legends.isSafeRewardPopup('Chúc mừng! Xác nhận thông tin nhận mã QR tham dự sự kiện'),
+    false,
+  );
+  // 4) Any modal with a visible Cancel/Hủy button -> MUST be rejected even if text says "Chúc mừng"
+  assert.equal(
+    legends.isSafeRewardPopup(
+      'CHÚC MỪNG BẠN ĐÃ NHẬN ĐƯỢC QUÀ',
+      makeMockModal({ hasCancel: true, cancelText: 'Hủy', rewardClass: true }),
+    ),
+    false,
+  );
+  // 5) Paid FC/MC & dead-session modals -> MUST be rejected
+  const epl = makeEvaluator('epl.fconline.garena.vn');
+  assert.equal(epl.isSafeRewardPopup('Chúc mừng! Xác nhận quay tiếp với 20 FC?'), false);
+  assert.equal(epl.isSafeRewardPopup('An error occurred: Unauthorized'), false);
+  // 6) TCSS -> always rejected (handled exclusively by tcssTick)
+  const tcss = makeEvaluator('tcss.fconline.garena.vn');
+  assert.equal(tcss.isSafeRewardPopup('CHÚC MỪNG BẠN ĐÃ NHẬN ĐƯỢC QUÀ', makeMockModal({ rewardClass: true })), false);
+  // 7) QBV -> only explicit reward DOM, never phiếu/điểm confirmation
+  const qbv = makeEvaluator('qbv.fconline.garena.vn');
+  assert.equal(qbv.isSafeRewardPopup('Chúc mừng! Dùng 5 phiếu để bình chọn?'), false);
+  assert.equal(
+    qbv.isSafeRewardPopup('CHÚC MỪNG BẠN ĐÃ NHẬN ĐƯỢC THẺ', makeMockModal({ rewardClass: true })),
+    true,
+  );
+  // 8) TYPHU -> never auto-confirm .modal-drap-gift ("Thẻ cơ hội / Chọn quà")
+  const typhu = makeEvaluator('typhu.fconline.garena.vn');
+  assert.equal(
+    typhu.isSafeRewardPopup('CHÚC MỪNG! THẺ CƠ HỘI - CHỌN QUÀ', makeMockModal({ drapGift: true })),
+    false,
+  );
+});
+
+test('v2.2.3 DCSS tactic notice, EPL locked milestone guard, and DCSS GSAP boost work cleanly', () => {
+  const { raw } = loadV221Helpers();
+
+  // 1) DCSS .popup-tactic-notice ("Hãy mở Góc Chiến Thuật để chọn quà nhé!") MUST auto-dismiss without weakening FC/MC guards
+  const startIdx = raw.indexOf('const PG_DANGER_CONFIRM_RE =');
+  const endIdx = raw.indexOf('function pgDismissSafeConfirm(el)');
+  const block = raw.slice(startIdx, endIdx);
+  const dcssEval = new Function(
+    'HOST',
+    'STOP_RE',
+    'PG_TCSS_RESULT_SEL',
+    'isDeadSessionText',
+    'visible',
+    'isDisabled',
+    'textOf',
+    `${block}\nreturn { isSafeAutoDismissPopup };`,
+  )(
+    'dcss.fconline.garena.vn',
+    /(hết lượt|không đủ lượt)/i,
+    '.modal-received-gift',
+    (t: string) => /unauthorized|hết phiên/i.test(t),
+    () => true,
+    () => false,
+    () => '',
+  ) as { isSafeAutoDismissPopup: (t: string, el?: unknown) => boolean };
+
+  assert.equal(
+    dcssEval.isSafeAutoDismissPopup(
+      'Thông báo Bạn đang có 2 lượt nhận Thẻ Chiến Thuật. Hãy mở Góc Chiến Thuật để chọn quà nhé! Không hiển thị lại trong hôm nay Xác nhận',
+    ),
+    true,
+  );
+  // Real paid/exchange confirms on DCSS remain strictly blocked
+  assert.equal(dcssEval.isSafeAutoDismissPopup('Bạn có chắc chắn quay 20 FC không?'), false);
+  assert.equal(dcssEval.isSafeAutoDismissPopup('Xác nhận đổi quà tích lũy?'), false);
+
+  // 2) EPL CLAIM_SEL strictly excludes --locked / --claimed and locked div elements
+  assert.ok(raw.includes('a[class*="goal-accumulation__claim-btn--claimable"]:not([class*="--locked"]):not([class*="--claimed"])'));
+  assert.ok(raw.includes('/--locked\\b|--claimed\\b/i.test(classOf(c))'));
+
+  // 3) DCSS gets 10-step instant GSAP boost & section4__top-gift milestone support
+  assert.ok(raw.includes("HOST === 'legends.fconline.garena.vn' || HOST === 'dcss.fconline.garena.vn'"));
+  assert.ok(raw.includes('[class*="_section4__top-gift"]:not([class*="--claimed"])'));
+  assert.ok(raw.includes('[class*="_section4__top-gift-btn"]'));
+});
+
+test('v2.2.4 fixes CYBER /missions-cyber route & button selector, HOCVIEN level-claim & typo popup, DCSS reward collision, and SKHT daily-cap exit', () => {
+  const { raw } = loadV221Helpers();
+
+  // 1) CYBER routes directly to /missions-cyber and targets the real "Cập nhật" button (never "Lịch sử ghi nhận")
+  assert.ok(raw.includes("'cyber.fconline.garena.vn': '/missions-cyber'"));
+  assert.ok(raw.includes('.missions-cyber__missions__note a.btn--red'));
+  assert.ok(!raw.includes("'.missions-cyber a.btn--red'"));
+  assert.ok(raw.includes('/lịch sử|hướng dẫn|quy tắc|thể lệ/i.test(textOf(c))'));
+
+  // 2) HOCVIEN claims .congrat level completion rewards & auto-dismisses Garena's "không được tham gian" typo popup
+  assert.ok(raw.includes("'.congrat a:not(.disabled)'"));
+  const startIdx = raw.indexOf('const PG_DANGER_CONFIRM_RE =');
+  const endIdx = raw.indexOf('function pgDismissSafeConfirm(el)');
+  const block = raw.slice(startIdx, endIdx);
+  const hvEval = new Function(
+    'HOST',
+    'STOP_RE',
+    'PG_TCSS_RESULT_SEL',
+    'isDeadSessionText',
+    'visible',
+    'isDisabled',
+    'textOf',
+    `${block}\nreturn { isSafeAutoDismissPopup };`,
+  )(
+    'hocvien.fconline.garena.vn',
+    /(hết lượt|không đủ lượt)/i,
+    '.modal-received-gift',
+    (t: string) => /unauthorized|hết phiên/i.test(t),
+    () => true,
+    () => false,
+    () => '',
+  ) as { isSafeAutoDismissPopup: (t: string, el?: unknown) => boolean };
+
+  assert.equal(hvEval.isSafeAutoDismissPopup('Tài khoản của bạn không được tham gian sự kiện này'), true);
+  assert.equal(hvEval.isSafeAutoDismissPopup('Bạn chưa hoàn thành hết nhiệm vụ lớp trước đó'), true);
+  assert.equal(hvEval.isSafeAutoDismissPopup('Nhận quà thành công'), true);
+
+  // 3) DCSS reward modal mentioning Infinite Prime / Lampard is excluded from specialModal freeze
+  assert.ok(raw.includes("m.matches('.modal-received-gift, .modal-received-gifts, .modal-jackpot, .modal-box-reveal, .modal-mission')"));
+
+  // 4) SKHT daily cap (SKW.noMoreUntil > now) triggers clean orchestrator exit instead of 5-min hang
+  assert.ok(raw.includes('const skhtDailyCapped ='));
+  assert.ok(raw.includes('(engine.noTurnHoldUntil > now) || skhtDailyCapped'));
+});
+
+test('v2.2.5 supports FC Pro All-Star 2026 (fcpro) live play-new DOM, GSAP cut, reward modal, mission Swal closer, and 5-event default queue', () => {
+  const { raw } = loadV221Helpers();
+
+  // 1) FCPRO play-new selectors for CHƠI 1 LẦN, CẬP NHẬT NV, and lượt CHƠI hiện có
+  assert.ok(raw.includes('button[class*="play-new__play-once-btn"]'));
+  assert.ok(raw.includes('button[class*="play-new__mission-btn"]'));
+  assert.ok(raw.includes('[class*="play-new__turns-text"]'));
+  assert.ok(raw.includes('lượt\\s*chơi\\s*hiện\\s*có|lượt\\s*sút'));
+
+  // 2) FCPRO gets 10-step GSAP ticker boost, skips IC26 team table & MVP field, and closes .swal2-close mission board
+  assert.ok(raw.includes("HOST === 'fcpro.fconline.garena.vn'"));
+  assert.ok(raw.includes("if (HAS_ALLSTAR || HOST === 'fcpro.fconline.garena.vn') return null;"));
+  assert.ok(raw.includes("scope.querySelector('.swal2-close, a.close"));
+
+  // 3) FCPRO .modal-reward passes isSafeRewardPopup while confirm/cancel dialogs remain strictly blocked
+  const startIdx = raw.indexOf('const PG_DANGER_CONFIRM_RE =');
+  const endIdx = raw.indexOf('function pgDismissSafeConfirm(el)');
+  const block = raw.slice(startIdx, endIdx);
+  const fcproEval = new Function(
+    'HOST',
+    'STOP_RE',
+    'PG_TCSS_RESULT_SEL',
+    'isDeadSessionText',
+    'visible',
+    'isDisabled',
+    'textOf',
+    `${block}\nreturn { isSafeRewardPopup, isSafeAutoDismissPopup };`,
+  )(
+    'fcpro.fconline.garena.vn',
+    /(hết lượt|không đủ lượt|cần ít nhất\s*\d+\s*lượt)/i,
+    '.modal-received-gift',
+    (t: string) => /unauthorized|hết phiên/i.test(t),
+    () => true,
+    () => false,
+    (el: unknown) => String((el as { text?: string })?.text || ''),
+  ) as {
+    isSafeRewardPopup: (t: string, el?: unknown) => boolean;
+    isSafeAutoDismissPopup: (t: string, el?: unknown) => boolean;
+  };
+
+  const rewardModal = {
+    matches: (sel: string) => sel.includes('.modal-reward'),
+    querySelector: () => null,
+    querySelectorAll: () => [{ classList: { contains: () => false }, text: '' }],
+  };
+  assert.equal(
+    fcproEval.isSafeRewardPopup('Chúc mừng bạn đã nhận được Gói 26UP, UC, SPT 120+', rewardModal),
+    true,
+  );
+  assert.equal(fcproEval.isSafeAutoDismissPopup('Bạn đã hết lượt chơi!'), true);
+  assert.equal(fcproEval.isSafeAutoDismissPopup('Bạn cần ít nhất 4 lượt chơi!'), true);
+  assert.equal(
+    fcproEval.isSafeRewardPopup('Bạn đã chắc chắn muốn đổi quà này?', {
+      matches: () => false,
+      querySelector: () => null,
+      querySelectorAll: () => [{ classList: { contains: (c: string) => c === 'swal2-cancel' }, text: 'Huỷ' }],
+    }),
+    false,
+  );
+
+  // 4) Default queue in ORCH_DEFAULTS includes all 6 active general daily free-mission events
+  assert.ok(raw.includes("configSig: 'v2.2.9-default'"));
+  const defStart = raw.indexOf('/* __FCO_ORCH_CONFIG_START__ */');
+  const defEnd = raw.indexOf('/* __FCO_ORCH_CONFIG_END__ */');
+  const defBlock = raw.slice(defStart, defEnd);
+  for (const host of [
+    'dcss.fconline.garena.vn',
+    'legends.fconline.garena.vn',
+    'bilac.fconline.garena.vn',
+    'fcpro.fconline.garena.vn',
+    'skht.fconline.garena.vn',
+    'epl.fconline.garena.vn',
+  ]) {
+    assert.ok(defBlock.includes(host), `Expected ${host} in ORCH_DEFAULTS.queue`);
+  }
+});
+
+test('v2.2.6 skips non-existent Vua FD tab on fcpro and advances past pre-open "sẽ được mở vào" popups without aborting side -> dream', () => {
+  const { raw } = loadV221Helpers();
+
+  // 1) fcpro uses 2-tab side prediction (champ + vpl) instead of searching for IC26's non-existent Vua FD tab
+  assert.ok(raw.includes("const isTwoSideEvent = HAS_ALLSTAR || HOST === 'fcpro.fconline.garena.vn';"));
+  assert.ok(raw.includes("const sideKeys = isTwoSideEvent ? ['champ', 'vpl'] : IC_SIDE_KEYS;"));
+
+  // 2) Pre-open side-predict popups ("Dự đoán này sẽ được mở vào...") advance ICP.sideIdx++ instead of aborting via icIdle/icFail
+  assert.ok(raw.includes('sẽ được mở vào'));
+  assert.ok(raw.includes("} else if (ICP.mode === 'side') {"));
+  assert.ok(raw.includes("predAddLog('DỰ ĐOÁN PHỤ: ' + t.slice(0, 60) + ' -> chuyển mục tiếp.', 'warn');"));
+
+  // 3) PG_SAFE_DISMISS_RE safely dismisses pre-open notice on fcpro while keeping FC/MC & confirmation guards strict
+  const startIdx = raw.indexOf('const PG_DANGER_CONFIRM_RE =');
+  const endIdx = raw.indexOf('function pgDismissSafeConfirm(el)');
+  const block = raw.slice(startIdx, endIdx);
+  const fcproEval = new Function(
+    'HOST',
+    'STOP_RE',
+    'PG_TCSS_RESULT_SEL',
+    'isDeadSessionText',
+    'visible',
+    'isDisabled',
+    'textOf',
+    `${block}\nreturn { isSafeAutoDismissPopup };`,
+  )(
+    'fcpro.fconline.garena.vn',
+    /(hết lượt|không đủ lượt)/i,
+    '.modal-received-gift',
+    (t: string) => /unauthorized|hết phiên/i.test(t),
+    () => true,
+    () => false,
+    () => '',
+  ) as { isSafeAutoDismissPopup: (t: string, el?: unknown) => boolean };
+
+  assert.equal(fcproEval.isSafeAutoDismissPopup('Thông báo: Dự đoán này sẽ được mở vào 12:00 17/12'), false);
+  // Note: contains "dự đoán" which is intentionally protected in global PG_DANGER_CONFIRM_RE so icPredTick handles it directly!
+  // Non-prediction pre-open system notices DO auto-dismiss via PG_SAFE_DISMISS_RE:
+  assert.equal(fcproEval.isSafeAutoDismissPopup('Tính năng này sẽ được mở vào 12:00 17/12'), true);
+});
+
+test('v2.2.7 supports Bi Lắc FCO (bilac, 11/12-17/12/2026): GSAP cut, buttonless reward/jackpot dismissal, history protection, and 6-event queue', () => {
+  const { raw } = loadV221Helpers();
+
+  // 1) Bi Lắc gets 10-step GSAP instant boost and direct overlay/ESC dismissal for .modal-received-gift & .modal-jackpot
+  assert.ok(raw.includes("HOST === 'bilac.fconline.garena.vn') ? 10 : 3"));
+  assert.ok(raw.includes("(HOST === 'typhu.fconline.garena.vn' || HOST === 'bilac.fconline.garena.vn') && tyJp"));
+  assert.ok(raw.includes("(HOST === 'typhu.fconline.garena.vn' || HOST === 'bilac.fconline.garena.vn') && tyGift"));
+
+  // 2) Bi Lắc reward/jackpot modals auto-dismiss cleanly while manual Lịch sử (.modal-received-gifts) is protected
+  const startIdx = raw.indexOf('const PG_DANGER_CONFIRM_RE =');
+  const endIdx = raw.indexOf('function pgDismissSafeConfirm(el)');
+  const block = raw.slice(startIdx, endIdx);
+  const bilacEval = new Function(
+    'HOST',
+    'STOP_RE',
+    'PG_TCSS_RESULT_SEL',
+    'isDeadSessionText',
+    'visible',
+    'isDisabled',
+    'textOf',
+    `${block}\nreturn { isSafeRewardPopup, isSafeAutoDismissPopup };`,
+  )(
+    'bilac.fconline.garena.vn',
+    /(hết lượt|không có lượt|không đủ lượt)/i,
+    '.modal-received-gift',
+    (t: string) => /unauthorized|hết phiên/i.test(t),
+    () => true,
+    () => false,
+    (el: unknown) => String((el as { text?: string })?.text || ''),
+  ) as {
+    isSafeRewardPopup: (t: string, el?: unknown) => boolean;
+    isSafeAutoDismissPopup: (t: string, el?: unknown) => boolean;
+  };
+
+  const mockModal = (cls: string) => ({
+    matches: (sel: string) => sel.includes(cls),
+    querySelector: () => null,
+    querySelectorAll: () => [],
+  });
+  assert.equal(bilacEval.isSafeRewardPopup('Chúc mừng bạn đã nhận được Gói DC 115+ +10', mockModal('.modal-received-gift')), true);
+  assert.equal(bilacEval.isSafeRewardPopup('Chúc mừng Bạn đã nhận được Giải đặc biệt', mockModal('.modal-jackpot')), true);
+  assert.equal(bilacEval.isSafeRewardPopup('Lịch sử quà nhận được quà tích lũy', mockModal('.modal-received-gifts')), false);
+  assert.equal(bilacEval.isSafeAutoDismissPopup('Bạn không có lượt chơi'), true);
+  assert.equal(bilacEval.isSafeAutoDismissPopup('Bạn cần hoàn thành nhiệm vụ đá 1 trận XH/GLXH'), true);
+  assert.equal(bilacEval.isSafeAutoDismissPopup('Bạn vui lòng đăng nhập vào game để tạo HLV.'), true);
+  assert.equal(bilacEval.isSafeAutoDismissPopup('Bạn có chắc chắn chơi 1 lần với 20 FC không?'), false);
+});
+
+test('v2.2.8 detects Vietnamese Garena dead-session errors (Legends/EPL) instead of closing them in a loop, while auto-dismissing non-fatal notices', () => {
+  const { raw } = loadV221Helpers();
+  const deadStart = raw.indexOf('const DEAD_401_RE =');
+  const deadEnd = raw.indexOf('const DEAD_MAX =');
+  assert.ok(deadStart >= 0 && deadEnd > deadStart, 'Missing DEAD_401_RE / isDeadSessionText block');
+
+  const pgStart = raw.indexOf('const PG_DANGER_CONFIRM_RE =');
+  const pgEnd = raw.indexOf('function pgDismissSafeConfirm(el)');
+  assert.ok(pgStart >= 0 && pgEnd > pgStart, 'Missing popup guard block');
+
+  const evaluator = new Function(
+    'HOST',
+    'STOP_RE',
+    'PG_TCSS_RESULT_SEL',
+    'visible',
+    'isDisabled',
+    'textOf',
+    `${raw.slice(deadStart, deadEnd)}\n${raw.slice(pgStart, pgEnd)}\nreturn { isDeadSessionText, isSafeAutoDismissPopup };`,
+  )(
+    'legends.fconline.garena.vn',
+    /(hết lượt|không đủ lượt)/i,
+    '.modal-received-gift',
+    () => true,
+    () => false,
+    () => '',
+  ) as {
+    isDeadSessionText: (t: string) => boolean;
+    isSafeAutoDismissPopup: (t: string, el?: unknown) => boolean;
+  };
+
+  // Real Legends /api/app/config cookie errors MUST trigger deadWatch reload and NOT be swallowed by Popup Gate
+  for (const deadMsg of [
+    'Phiên đăng nhập đã hết hạn',
+    'Phiên đăng nhập không tồn tại',
+    'Phiên đăng nhập không hợp lệ',
+    'Phiên làm việc đã kết thúc',
+  ]) {
+    assert.equal(evaluator.isDeadSessionText(deadMsg), true, `Expected dead-session match for: ${deadMsg}`);
+    assert.equal(
+      evaluator.isSafeAutoDismissPopup(deadMsg),
+      false,
+      `Popup Gate must yield dead-session popup to deadWatch reload: ${deadMsg}`,
+    );
+  }
+
+  // Non-fatal Garena notices MUST NOT trigger false deadWatch reloads and MUST safely auto-dismiss
+  for (const safeMsg of [
+    'Tài khoản chưa được cấp quyền',
+    'Tài khoản chưa có nhân vật FC Online',
+    'Tài khoản của bạn chưa đăng nhập vào game',
+  ]) {
+    assert.equal(evaluator.isDeadSessionText(safeMsg), false, `False positive dead-session for: ${safeMsg}`);
+    assert.equal(evaluator.isSafeAutoDismissPopup(safeMsg), true, `Expected safe auto-dismiss for: ${safeMsg}`);
+  }
+});
+
+
+

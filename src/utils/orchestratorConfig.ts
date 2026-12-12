@@ -1,0 +1,352 @@
+import type { EventStatusInfo } from './eventStatus';
+
+export interface FcoEventItem {
+  host: string;
+  code: string;
+  name: string;
+  capabilities: string;
+  hasPred: boolean;
+  defaultSelected: boolean;
+  optInOnly?: boolean;
+  entryPath?: string;
+  cautionNote?: string;
+}
+
+export interface OrchestratorConfig {
+  queue: string[];
+  waitPageLoad: boolean;
+  doMissions: boolean;
+  doCards: boolean;
+  doPred: boolean;
+  qbvAutoVote: boolean;
+  autoSwitch: boolean;
+  autoFilterExpired: boolean;
+  maxMinPerSite: number;
+  loopMinutes: number;
+  autoStartOnBoot: boolean;
+}
+
+export type PresetId = 'active-only' | 'all' | 'with-pred' | 'free-only' | 'none';
+
+export const FCO_EVENTS: readonly FcoEventItem[] = [
+  {
+    host: 'dcss.fconline.garena.vn',
+    code: 'DCSS',
+    name: 'Đường Chuyền Siêu Sao',
+    capabilities: 'Nhiệm vụ thắng 1 trận XH · Quay lượt miễn phí mỗi ngày · Khóa FC/MC',
+    hasPred: false,
+    defaultSelected: true,
+    cautionNote: 'Khóa tuyệt đối lượt trả phí FC/MC — chỉ nhận nhiệm vụ & quay lượt miễn phí',
+  },
+  {
+    host: 'legends.fconline.garena.vn',
+    code: 'LEGENDS',
+    name: 'Legends Match 2026',
+    capabilities: 'Tự chọn Huyền Thoại + thẻ VN +1 · Cắt animation GSAP · Nhiệm vụ & Chơi 1 lần miễn phí',
+    hasPred: false,
+    defaultSelected: true,
+    cautionNote: 'Mặc định tự chọn Team Hazard + 1 thẻ VN LM (+1); có thể đổi Team Gerrard hoặc Thủ công trong panel',
+  },
+  {
+    host: 'ngayhoi.fconline.garena.vn',
+    code: 'NGAYHOI',
+    name: 'Ngày Hội Bóng Đá',
+    capabilities: 'Nhiệm vụ hằng ngày · Chơi 1 lần miễn phí · Khóa Shop đổi xu',
+    hasPred: false,
+    defaultSelected: false,
+  },
+  {
+    host: 'allstar.fconline.garena.vn',
+    code: 'ALLSTAR',
+    name: 'All-Star Việt Nam 2026',
+    capabilities: 'Nhiệm vụ · Kick-Off miễn phí · Dự đoán 7 nhánh · Bộ Tứ',
+    hasPred: true,
+    defaultSelected: false,
+  },
+  {
+    host: 'epl.fconline.garena.vn',
+    code: 'EPL',
+    name: 'Love EPL 26/27',
+    capabilities: 'Nhiệm vụ · Bắn bóng miễn phí · Dự đoán & MOTM',
+    hasPred: true,
+    defaultSelected: true,
+  },
+  {
+    host: 'typhu.fconline.garena.vn',
+    code: 'TYPHU',
+    name: 'Tỷ Phú 2.0',
+    capabilities: 'Nhiệm vụ · Đổ xúc xắc miễn phí · Thẻ cơ hội',
+    hasPred: false,
+    defaultSelected: false,
+  },
+  {
+    host: 'vqtg.fconline.garena.vn',
+    code: 'VQTG',
+    name: 'Vòng Quanh Thế Giới',
+    capabilities: 'Nhiệm vụ · Quay miễn phí · Khóa lượt trả phí',
+    hasPred: false,
+    defaultSelected: false,
+  },
+  {
+    host: 'skht.fconline.garena.vn',
+    code: 'SKHT',
+    name: 'Đá Thảnh Thơi (SKHT)',
+    capabilities: 'Nhiệm vụ · Mở thẻ miễn phí · Tự nhận mốc & đổi tuần',
+    hasPred: false,
+    defaultSelected: true,
+  },
+  {
+    host: 'cvvn.fconline.garena.vn',
+    code: 'CVVN',
+    name: 'Cổ Vũ Việt Nam',
+    capabilities: 'Nhiệm vụ · Tự chọn khung thành · Dự đoán trận',
+    hasPred: true,
+    defaultSelected: false,
+  },
+  {
+    host: 'ncss.fconline.garena.vn',
+    code: 'NCSS',
+    name: 'Nâng Cấp Siêu Sao',
+    capabilities: 'Nhiệm vụ · Lượt miễn phí & đặc biệt · Khóa FC/MC',
+    hasPred: false,
+    defaultSelected: false,
+  },
+  {
+    host: 'qbv.fconline.garena.vn',
+    code: 'QBV',
+    name: 'Quả Bóng Vàng 2026',
+    capabilities: 'Nhiệm vụ · Quay 1 lần miễn phí · Bình chọn tùy chọn',
+    hasPred: true,
+    defaultSelected: false,
+    cautionNote: 'Phiếu bình chọn không hoàn tác (mặc định tắt tự chốt phiếu)',
+  },
+  {
+    host: 'tcss.fconline.garena.vn',
+    code: 'TCSS',
+    name: 'Tuyển Chọn Siêu Sao',
+    capabilities: 'Nhiệm vụ · Chế độ nhanh · Chỉ quay miễn phí',
+    hasPred: false,
+    defaultSelected: false,
+  },
+  {
+    host: 'bilac.fconline.garena.vn',
+    code: 'BILAC',
+    name: 'Bi Lắc FCO',
+    capabilities: 'Nhiệm vụ hằng ngày · Quay miễn phí · Tắt hiệu ứng & cắt GSAP · Khóa FC/MC',
+    hasPred: false,
+    defaultSelected: true,
+    cautionNote: 'Khóa tuyệt đối lượt trả phí FC/MC — chỉ nhận nhiệm vụ & quay lượt miễn phí',
+  },
+  {
+    host: 'sieuxoay.fconline.garena.vn',
+    code: 'S.XOAY',
+    name: 'Siêu Xoay',
+    capabilities: 'Nhiệm vụ · Quay lượt miễn phí · Khóa 20–1800 FC',
+    hasPred: false,
+    defaultSelected: false,
+  },
+  {
+    host: 'ic26.fconline.garena.vn',
+    code: 'IC26',
+    name: 'Invitational Cup 2026',
+    capabilities: 'Nhiệm vụ · Kick-Off · Dự đoán + MVP + Bộ Tứ',
+    hasPred: true,
+    defaultSelected: false,
+  },
+  {
+    host: 'fcpro.fconline.garena.vn',
+    code: 'FCPRO',
+    name: 'FC Pro All-Star 2026',
+    capabilities: 'Nhiệm vụ · Lắc bóng miễn phí (Chơi 1 lần) · Cắt animation GSAP · Dự đoán & Bộ Tứ',
+    hasPred: true,
+    defaultSelected: true,
+  },
+  {
+    host: 'fcohub.fconline.garena.vn',
+    code: 'FCOHUB',
+    name: 'FC Online Hub (HLV quay lại)',
+    capabilities: 'Cập nhật nhiệm vụ · Tự nhận quà chương miễn phí',
+    hasPred: false,
+    defaultSelected: false,
+    optInOnly: true,
+    cautionNote: 'Dành riêng cho tài khoản HLV quay lại (mặc định tắt)',
+  },
+  {
+    host: 'hocvien.fconline.garena.vn',
+    code: 'HOCVIEN',
+    name: 'Học Viện FC Online (Tân thủ)',
+    capabilities: 'Cập nhật nhiệm vụ · Tự nhận quà lớp tân thủ miễn phí',
+    hasPred: false,
+    defaultSelected: false,
+    optInOnly: true,
+    cautionNote: 'Dành riêng cho tài khoản tân thủ / người chơi mới (mặc định tắt)',
+  },
+  {
+    host: 'cyber.fconline.garena.vn',
+    code: 'CYBER',
+    name: 'Cyber Arena (Phòng máy)',
+    capabilities: 'Cập nhật nhiệm vụ hằng ngày · Khóa Shop đổi quà',
+    hasPred: false,
+    defaultSelected: false,
+    optInOnly: true,
+    entryPath: '/missions-cyber',
+    cautionNote: 'Dành riêng cho người chơi tại phòng máy đối tác (mặc định tắt)',
+  },
+];
+
+export function getEventEntryUrl(host: string): string {
+  const item = FCO_EVENTS.find((e) => e.host === host);
+  return `https://${host}${item?.entryPath || '/'}`;
+}
+
+const VALID_HOST_SET = new Set(FCO_EVENTS.map((e) => e.host));
+
+export const DEFAULT_ORCH_CONFIG: OrchestratorConfig = {
+  queue: FCO_EVENTS.filter((e) => e.defaultSelected).map((e) => e.host),
+  waitPageLoad: true,
+  doMissions: true,
+  doCards: true,
+  doPred: true,
+  qbvAutoVote: false,
+  autoSwitch: true,
+  autoFilterExpired: true,
+  maxMinPerSite: 5,
+  loopMinutes: 0,
+  autoStartOnBoot: false,
+};
+
+export function filterExpiredFromQueue(
+  queue: string[],
+  statusMap: Record<string, EventStatusInfo>,
+): string[] {
+  return queue.filter((host) => statusMap[host]?.status !== 'expired');
+}
+
+export function getActiveHostsFromStatus(
+  statusMap: Record<string, EventStatusInfo>,
+): string[] {
+  const hasLiveStatus = Object.keys(statusMap).length > 0;
+  if (!hasLiveStatus) {
+    return FCO_EVENTS.filter((e) => e.defaultSelected && !e.optInOnly).map((e) => e.host);
+  }
+  return FCO_EVENTS.filter(
+    (e) => !e.optInOnly && statusMap[e.host]?.status === 'active',
+  ).map((e) => e.host);
+}
+
+export function applyPreset(
+  preset: PresetId,
+  statusMap: Record<string, EventStatusInfo> = {},
+): string[] {
+  const isNotExpired = (host: string) => statusMap[host]?.status !== 'expired';
+  switch (preset) {
+    case 'active-only':
+      return getActiveHostsFromStatus(statusMap);
+    case 'all':
+      return FCO_EVENTS.map((e) => e.host);
+    case 'with-pred':
+      return FCO_EVENTS.filter(
+        (e) => e.hasPred && !e.optInOnly && isNotExpired(e.host),
+      ).map((e) => e.host);
+    case 'free-only':
+      return FCO_EVENTS.filter(
+        (e) => !e.hasPred && !e.optInOnly && isNotExpired(e.host),
+      ).map((e) => e.host);
+    case 'none':
+      return [];
+  }
+}
+
+export function toggleEventInQueue(queue: string[], host: string): string[] {
+  if (!VALID_HOST_SET.has(host)) return queue;
+  if (queue.includes(host)) {
+    return queue.filter((h) => h !== host);
+  }
+  return [...queue, host];
+}
+
+export function moveEventInQueue(
+  queue: string[],
+  host: string,
+  direction: 'up' | 'down',
+): string[] {
+  const index = queue.indexOf(host);
+  if (index < 0) return queue;
+  const targetIndex = direction === 'up' ? index - 1 : index + 1;
+  if (targetIndex < 0 || targetIndex >= queue.length) return queue;
+  const next = [...queue];
+  const [moved] = next.splice(index, 1);
+  next.splice(targetIndex, 0, moved);
+  return next;
+}
+
+export function computeConfigSignature(config: OrchestratorConfig): string {
+  const payload = JSON.stringify({
+    q: config.queue,
+    wl: config.waitPageLoad,
+    m: config.doMissions,
+    c: config.doCards,
+    p: config.doPred,
+    qv: config.qbvAutoVote,
+    sw: config.autoSwitch,
+    fe: config.autoFilterExpired,
+    mx: config.maxMinPerSite,
+    lp: config.loopMinutes,
+    ab: config.autoStartOnBoot,
+  });
+  let hash = 2166136261;
+  for (let i = 0; i < payload.length; i++) {
+    hash ^= payload.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  return `v2.2.9-${(hash >>> 0).toString(36)}`;
+}
+
+export const GITHUB_USERSCRIPT_URL =
+  'https://raw.githubusercontent.com/httsvb/fco/main/auto-su-kien-fco.user.js';
+
+const START_MARKER = '/* __FCO_ORCH_CONFIG_START__ */';
+const END_MARKER = '/* __FCO_ORCH_CONFIG_END__ */';
+
+export function buildCustomizedUserscript(
+  templateSource: string,
+  config: OrchestratorConfig,
+): string {
+  const startIdx = templateSource.indexOf(START_MARKER);
+  const endIdx = templateSource.indexOf(END_MARKER);
+  if (startIdx < 0 || endIdx < 0 || endIdx <= startIdx) {
+    return templateSource;
+  }
+
+  const sanitizedQueue = config.queue.filter(
+    (h, idx, arr) => VALID_HOST_SET.has(h) && arr.indexOf(h) === idx,
+  );
+
+  const defaultsObject = {
+    configSig: computeConfigSignature({ ...config, queue: sanitizedQueue }),
+    queue: sanitizedQueue,
+    waitPageLoad: config.waitPageLoad !== false,
+    doMissions: Boolean(config.doMissions),
+    doCards: Boolean(config.doCards),
+    doPred: Boolean(config.doPred),
+    qbvAutoVote: Boolean(config.qbvAutoVote),
+    autoSwitch: Boolean(config.autoSwitch),
+    autoFilterExpired: Boolean(config.autoFilterExpired),
+    maxMinPerSite: Math.max(1, Math.min(30, Math.round(Number(config.maxMinPerSite) || 5))),
+    loopMinutes: Math.max(0, Math.min(1440, Math.round(Number(config.loopMinutes) || 0))),
+    autoStartOnBoot: Boolean(config.autoStartOnBoot),
+  };
+
+  const formattedJson = JSON.stringify(defaultsObject, null, 2)
+    .split('\n')
+    .map((line, i) => (i === 0 ? line : `  ${line}`))
+    .join('\n');
+
+  const replacement = `${START_MARKER}\n  const ORCH_DEFAULTS = ${formattedJson};\n  ${END_MARKER}`;
+
+  return (
+    templateSource.slice(0, startIdx) +
+    replacement +
+    templateSource.slice(endIdx + END_MARKER.length)
+  );
+}

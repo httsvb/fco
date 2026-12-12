@@ -1,0 +1,6 @@
+{
+  "name": "FCO Userscript v1.9.47",
+  "description": "Xem, tìm kiếm, sao chép và tải về bản userscript FC Online Siêu Tốc Mở Thẻ v1.9.47 (hỗ trợ All-Star Việt Nam 2026).",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
