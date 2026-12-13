@@ -172,7 +172,7 @@ test('buildCustomizedUserscript injects valid JS (including Multi-Acc list) into
   const generated = buildCustomizedUserscript(template, customConfig);
   const expectedSig = computeConfigSignature(customConfig);
 
-  assert.ok(expectedSig.startsWith('v1.0.2-'));
+  assert.ok(expectedSig.startsWith('v1.0.3-'));
   assert.ok(generated.includes(expectedSig));
   assert.ok(generated.includes('"waitPageLoad": true'));
   assert.ok(generated.includes('"autoFilterExpired": true'));

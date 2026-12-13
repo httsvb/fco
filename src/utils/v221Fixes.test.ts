@@ -563,7 +563,7 @@ test('v2.2.5 supports FC Pro All-Star 2026 (fcpro) live play-new DOM, GSAP cut, 
   );
 
   // 4) Default queue in ORCH_DEFAULTS includes all 6 active general daily free-mission events
-  assert.ok(raw.includes("configSig: 'v1.0.2-default'"));
+  assert.ok(raw.includes("configSig: 'v1.0.3-default'"));
   const defStart = raw.indexOf('/* __FCO_ORCH_CONFIG_START__ */');
   const defEnd = raw.indexOf('/* __FCO_ORCH_CONFIG_END__ */');
   const defBlock = raw.slice(defStart, defEnd);
@@ -722,6 +722,142 @@ test('v2.2.8 detects Vietnamese Garena dead-session errors (Legends/EPL) instead
     assert.equal(evaluator.isDeadSessionText(safeMsg), false, `False positive dead-session for: ${safeMsg}`);
     assert.equal(evaluator.isSafeAutoDismissPopup(safeMsg), true, `Expected safe auto-dismiss for: ${safeMsg}`);
   }
+});
+
+test('v1.0.3 hardens EPL modal-team onboarding, daily free points claim (a.icon-claim), unlinked/inactive account recovery, and dynamic SCRIPT_VER', () => {
+  const { raw, helpers } = loadV221Helpers();
+  const { orchCardsShouldExit } = helpers;
+
+  // 1) Extract pure shouldClickEplFreePoints helper from __FCO_ORCH_DECISION_START__
+  const dStart = raw.indexOf('/* __FCO_ORCH_DECISION_START__ */');
+  const dEnd = raw.indexOf('/* __FCO_ORCH_DECISION_END__ */');
+  const shouldClickEplFreePoints = new Function(
+    `${raw.slice(dStart, dEnd)}\nreturn shouldClickEplFreePoints;`,
+  )() as (ctx: Record<string, unknown>) => boolean;
+
+  assert.equal(
+    shouldClickEplFreePoints({
+      host: 'epl.fconline.garena.vn',
+      doMissions: true,
+      alreadyTried: false,
+      authState: 'in',
+      onboardingOpen: false,
+      mcRunning: false,
+      hasPopup: false,
+      hasClaimBtn: true,
+    }),
+    true,
+  );
+  // Must block when already clicked once, logged out, onboarding open, MC running, popup open, or another site
+  for (const overrides of [
+    { host: 'dcss.fconline.garena.vn' },
+    { doMissions: false },
+    { alreadyTried: true },
+    { authState: 'out' },
+    { onboardingOpen: true },
+    { mcRunning: true },
+    { hasPopup: true },
+    { hasClaimBtn: false },
+  ]) {
+    assert.equal(
+      shouldClickEplFreePoints({
+        host: 'epl.fconline.garena.vn',
+        doMissions: true,
+        alreadyTried: false,
+        authState: 'in',
+        onboardingOpen: false,
+        mcRunning: false,
+        hasPopup: false,
+        hasClaimBtn: true,
+        ...overrides,
+      }),
+      false,
+      `Expected false for override: ${JSON.stringify(overrides)}`,
+    );
+  }
+
+  // 2) orchCardsShouldExit pauses while EPL .modal-team onboarding modal is open
+  assert.equal(
+    orchCardsShouldExit({
+      skhtBusy: false,
+      isSpinning: false,
+      hasPopup: false,
+      mcRunning: false,
+      hasMilestoneClaim: false,
+      legendsModalOpen: false,
+      eplTeamModalOpen: true,
+      turns: 0,
+      noTurnHold: true,
+      hasPlayBtn: false,
+      autoOn: false,
+      claimOnly: false,
+      pageAge: 10000,
+      phaseElapsed: 10000,
+      idleAfterActivity: 10000,
+    }),
+    false,
+  );
+
+  // 3) STOP_RE & PG_SAFE_DISMISS_RE cleanly handle EPL free points notices & unlinked/inactive accounts while protecting spend popups
+  const stopLineMatch = raw.match(/const STOP_RE = (\/.*\/[a-z]*);/);
+  assert.ok(stopLineMatch, 'STOP_RE must exist');
+  const stopRe = new Function(`return ${stopLineMatch[1]};`)() as RegExp;
+
+  for (const stopMsg of [
+    'Người chơi không hoạt động',
+    'Không tìm thấy user',
+    'Tài khoản FCO đã liên kết với 1 tài khoản khác.',
+    'Bạn vui lòng liên kết tài khoản FCO.',
+    'Tài khoản chưa tạo HLV trong game',
+    'Tài khoản chưa có nhân vật FC Online',
+  ]) {
+    assert.equal(stopRe.test(stopMsg), true, `STOP_RE must match unlinked/inactive message: ${stopMsg}`);
+  }
+
+  const pgStart = raw.indexOf('const PG_DANGER_CONFIRM_RE =');
+  const pgEnd = raw.indexOf('function pgDismissSafeConfirm(el)');
+  const eplPopupEval = new Function(
+    'HOST',
+    'STOP_RE',
+    'PG_TCSS_RESULT_SEL',
+    'isDeadSessionText',
+    'visible',
+    'isDisabled',
+    'textOf',
+    `${raw.slice(pgStart, pgEnd)}\nreturn { isSafeAutoDismissPopup };`,
+  )(
+    'epl.fconline.garena.vn',
+    stopRe,
+    '.modal-received-gift',
+    (t: string) => /unauthorized|hết phiên/i.test(t),
+    () => true,
+    () => false,
+    () => '',
+  ) as { isSafeAutoDismissPopup: (t: string, el?: unknown) => boolean };
+
+  for (const okMsg of [
+    'Bạn đã nhận điểm thành công',
+    'Bạn đã nhận đủ điểm trong ngày',
+    'Bạn đã nhận điểm tối đa trong tuần. Vui lòng quay lại sau',
+    'Bạn đã chọn câu lạc bộ yêu thích thành công.',
+    'Người chơi không hoạt động',
+    'Tài khoản FCO đã liên kết với 1 tài khoản khác.',
+  ]) {
+    assert.equal(eplPopupEval.isSafeAutoDismissPopup(okMsg), true, `Expected safe dismiss for: ${okMsg}`);
+  }
+
+  // Danger spend/exchange popups MUST remain blocked
+  for (const dangerMsg of [
+    'Bạn có chắc chắn muốn tiêu 20 FC để quay?',
+    'Xác nhận đổi quà với 5000 điểm?',
+  ]) {
+    assert.equal(eplPopupEval.isSafeAutoDismissPopup(dangerMsg), false, `Must block dangerous popup: ${dangerMsg}`);
+  }
+
+  // 4) Dynamic SCRIPT_VER reads GM_info.script.version and panel title uses it
+  assert.ok(raw.includes("title.textContent = 'AUTO SỰ KIỆN FCO v' + SCRIPT_VER;"));
+  assert.ok(raw.includes("document.querySelector('.modal-team')"));
+  assert.ok(raw.includes("document.querySelector('a.icon-claim')"));
 });
 
 

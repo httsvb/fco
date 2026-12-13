@@ -70,7 +70,7 @@ export const FCO_EVENTS: readonly FcoEventItem[] = [
     host: 'epl.fconline.garena.vn',
     code: 'EPL',
     name: 'Love EPL 26/27',
-    capabilities: 'Nhiệm vụ · Bắn bóng miễn phí · Dự đoán & MOTM',
+    capabilities: 'Nhiệm vụ · Nhận điểm miễn phí hằng ngày · Tự chọn CLB · Bắn bóng miễn phí · Dự đoán & MOTM',
     hasPred: true,
     defaultSelected: true,
   },
@@ -311,7 +311,7 @@ export function computeConfigSignature(config: OrchestratorConfig): string {
     hash ^= payload.charCodeAt(i);
     hash = Math.imul(hash, 16777619);
   }
-  return `v1.0.2-${(hash >>> 0).toString(36)}`;
+  return `v1.0.3-${(hash >>> 0).toString(36)}`;
 }
 
 export const GITHUB_USERSCRIPT_URL =
