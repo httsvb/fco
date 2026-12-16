@@ -359,7 +359,7 @@ test('public GitHub userscript keeps accounts array empty so no credentials are 
   const cfgBlock = raw.slice(cfgStart, cfgEnd);
   assert.ok(cfgBlock.includes('multiAccEnabled: false'));
   assert.ok(cfgBlock.includes('accounts: []'));
-  assert.ok(cfgBlock.includes("configSig: 'v1.0.3-default'"));
+  assert.ok(cfgBlock.includes("configSig: 'v1.0.5-default'"));
 });
 
 test('resolveAuthCred reads saved Multi-Acc credentials directly on auth.garena.com without needing badge LƯU', () => {

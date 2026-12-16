@@ -20,6 +20,7 @@ export interface ProbePayload {
 }
 
 export const ALLOWED_EVENT_HOSTS: readonly string[] = [
+  'toty.fconline.garena.vn',
   'dcss.fconline.garena.vn',
   'legends.fconline.garena.vn',
   'ngayhoi.fconline.garena.vn',
@@ -145,7 +146,14 @@ export function classifyEventProbe(probe: ProbePayload): EventStatusInfo {
     }
 
     const startRaw = typeof p.startTime === 'string' ? p.startTime : null;
-    const endRaw = typeof p.endTime === 'string' ? p.endTime : null;
+    const endRaw =
+      typeof p.endTime === 'string'
+        ? p.endTime
+        : typeof p.phase2EndAt === 'string'
+          ? p.phase2EndAt
+          : typeof p.missionStopAt === 'string'
+            ? p.missionStopAt
+            : null;
     const curRaw = typeof p.current === 'string' ? p.current : null;
     const refNow = curRaw && Number.isFinite(Date.parse(curRaw)) ? Date.parse(curRaw) : checkedAt;
 
@@ -321,6 +329,7 @@ export function classifyEventProbe(probe: ProbePayload): EventStatusInfo {
 }
 
 const PARAM_API_HOSTS = new Set([
+  'toty.fconline.garena.vn',
   'dcss.fconline.garena.vn',
   'ngayhoi.fconline.garena.vn',
   'allstar.fconline.garena.vn',
@@ -489,7 +498,7 @@ export async function probeHostStatus(host: string): Promise<EventStatusInfo> {
     }
   } else if (PARAM_API_HOSTS.has(host)) {
     const res = await fetchJsonWithStatus(
-      `https://${host}/api/app/param?ids=startTime&ids=endTime&ids=current`,
+      `https://${host}/api/app/param?ids=startTime&ids=endTime&ids=missionStopAt&ids=phase2EndAt&ids=current`,
     );
     paramData = res.data;
     if (res.status === 403 || res.status === 404 || res.status === 410 || res.status === 0) {
@@ -505,7 +514,9 @@ export async function probeHostStatus(host: string): Promise<EventStatusInfo> {
     rootStatus = await fetchRootStatus(`https://${host}/`);
     if (rootStatus === 200) {
       const [pRes, uRes] = await Promise.all([
-        fetchJsonWithStatus(`https://${host}/api/app/param?ids=startTime&ids=endTime&ids=current`),
+        fetchJsonWithStatus(
+          `https://${host}/api/app/param?ids=startTime&ids=endTime&ids=missionStopAt&ids=phase2EndAt&ids=current`,
+        ),
         fetchJsonWithStatus(`https://${host}/api/user/get`),
       ]);
       paramData = pRes.data;

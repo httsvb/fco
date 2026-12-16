@@ -33,6 +33,15 @@ export type PresetId = 'active-only' | 'all' | 'with-pred' | 'free-only' | 'none
 
 export const FCO_EVENTS: readonly FcoEventItem[] = [
   {
+    host: 'toty.fconline.garena.vn',
+    code: 'TOTY',
+    name: '27 Team of the Year',
+    capabilities: 'Nhiệm vụ hằng ngày (4 lượt/ngày) · Vòng quay TOTY miễn phí · Cắt animation GSAP · Khóa Shop điểm & Bình chọn',
+    hasPred: false,
+    defaultSelected: true,
+    cautionNote: 'Chỉ nhận nhiệm vụ & quay lượt miễn phí — giữ nguyên Shop đổi điểm, Bình chọn & Đối đầu chuyên gia thủ công',
+  },
+  {
     host: 'dcss.fconline.garena.vn',
     code: 'DCSS',
     name: 'Đường Chuyền Siêu Sao',
@@ -311,7 +320,7 @@ export function computeConfigSignature(config: OrchestratorConfig): string {
     hash ^= payload.charCodeAt(i);
     hash = Math.imul(hash, 16777619);
   }
-  return `v1.0.3-${(hash >>> 0).toString(36)}`;
+  return `v1.0.5-${(hash >>> 0).toString(36)}`;
 }
 
 export const GITHUB_USERSCRIPT_URL =

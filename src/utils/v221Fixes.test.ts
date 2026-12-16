@@ -562,12 +562,13 @@ test('v2.2.5 supports FC Pro All-Star 2026 (fcpro) live play-new DOM, GSAP cut, 
     false,
   );
 
-  // 4) Default queue in ORCH_DEFAULTS includes all 6 active general daily free-mission events
-  assert.ok(raw.includes("configSig: 'v1.0.3-default'"));
+  // 4) Default queue in ORCH_DEFAULTS includes all 7 active general daily free-mission events
+  assert.ok(raw.includes("configSig: 'v1.0.5-default'"));
   const defStart = raw.indexOf('/* __FCO_ORCH_CONFIG_START__ */');
   const defEnd = raw.indexOf('/* __FCO_ORCH_CONFIG_END__ */');
   const defBlock = raw.slice(defStart, defEnd);
   for (const host of [
+    'toty.fconline.garena.vn',
     'dcss.fconline.garena.vn',
     'legends.fconline.garena.vn',
     'bilac.fconline.garena.vn',
@@ -858,6 +859,96 @@ test('v1.0.3 hardens EPL modal-team onboarding, daily free points claim (a.icon-
   assert.ok(raw.includes("title.textContent = 'AUTO SỰ KIỆN FCO v' + SCRIPT_VER;"));
   assert.ok(raw.includes("document.querySelector('.modal-team')"));
   assert.ok(raw.includes("document.querySelector('a.icon-claim')"));
+});
+
+test('v1.0.4 supports 27 Team of the Year (toty.fconline.garena.vn): live selectors, GSAP boost, missionStopAt expiry probe, and Point Shop/Vote protection', () => {
+  const { raw } = loadV221Helpers();
+
+  // 1) Exact live production selectors for TOTY 2027 (verified from LuckyWheel-x5R2-sR-.js & Home-D_u7iVVZ.js)
+  assert.ok(raw.includes("'toty.fconline.garena.vn': ['[class*=\"lucky-wheel__spin-actions\"] button:first-child']"));
+  assert.ok(raw.includes("'toty.fconline.garena.vn': ['button[class*=\"lucky-wheel__mission-update-btn\"]']"));
+  assert.ok(raw.includes("'toty.fconline.garena.vn': []"));
+  assert.ok(raw.includes("HOST === 'toty.fconline.garena.vn' || HOST === 'legends.fconline.garena.vn'"));
+  assert.ok(raw.includes('[class*="lucky-wheel__spin-count"]'));
+  assert.ok(raw.includes("if (HOST === 'toty.fconline.garena.vn')"));
+  assert.ok(raw.includes('[class*="_isProcessing_"]'));
+  assert.ok(raw.includes("ids=startTime&ids=endTime&ids=missionStopAt&ids=phase2EndAt&ids=current"));
+  assert.ok(raw.includes("typeof p.phase2EndAt === 'string'"));
+  assert.ok(raw.includes("typeof p.missionStopAt === 'string'"));
+
+  // 2) STOP_RE & PG_SAFE_DISMISS_RE handle live TOTY mission/spin alerts while blocking Point Shop/Vote/Paid confirms
+  const stopLineMatch = raw.match(/const STOP_RE = (\/.*\/[a-z]*);/);
+  assert.ok(stopLineMatch, 'STOP_RE must exist');
+  const stopRe = new Function(`return ${stopLineMatch[1]};`)() as RegExp;
+
+  assert.equal(stopRe.test('Bạn không đủ lượt quay.'), true);
+  assert.equal(stopRe.test('Chưa đến thời gian nhận quà'), true);
+
+  const pgStart = raw.indexOf('const PG_DANGER_CONFIRM_RE =');
+  const pgEnd = raw.indexOf('function pgDismissSafeConfirm(el)');
+  const totyEval = new Function(
+    'HOST',
+    'STOP_RE',
+    'PG_TCSS_RESULT_SEL',
+    'isDeadSessionText',
+    'visible',
+    'isDisabled',
+    'textOf',
+    `${raw.slice(pgStart, pgEnd)}\nreturn { isSafeRewardPopup, isSafeAutoDismissPopup };`,
+  )(
+    'toty.fconline.garena.vn',
+    stopRe,
+    '.modal-received-gift',
+    (t: string) => /unauthorized|hết phiên/i.test(t),
+    () => true,
+    () => false,
+    (el: unknown) => String((el as { text?: string })?.text || ''),
+  ) as {
+    isSafeRewardPopup: (t: string, el?: unknown) => boolean;
+    isSafeAutoDismissPopup: (t: string, el?: unknown) => boolean;
+  };
+
+  for (const okMsg of [
+    'Bạn đã cập nhật nhiệm vụ thành công',
+    'Nhận thêm 2 lượt quay',
+    'Bạn chưa hoàn thành nhiệm vụ nào mới',
+    'Bạn không đủ lượt quay.',
+    'Đã xảy ra lỗi khi cập nhật nhiệm vụ',
+    'Thao tác trước chưa xong, vui lòng thử lại',
+    'Hệ thống đang bận, vui lòng thử lại sau',
+    'Mất kết nối tới máy chủ',
+    'Hệ thống chưa thể thực hiện thao tác của bạn: err_spin',
+  ]) {
+    assert.equal(totyEval.isSafeAutoDismissPopup(okMsg), true, `TOTY safe notice must auto-dismiss: ${okMsg}`);
+  }
+
+  // Reward Swal ("Chúc mừng ... Đóng") auto-dismisses cleanly
+  assert.equal(
+    totyEval.isSafeRewardPopup('Chúc mừng! Bạn đã nhận được Gói 27TOTY-N 115+ Đóng', {
+      matches: () => false,
+      querySelector: () => null,
+      querySelectorAll: () => [{ classList: { contains: () => false }, text: 'Đóng' }],
+    }),
+    true,
+  );
+
+  // Point Shop exchange & Voting confirmation dialogs MUST remain strictly protected!
+  for (const dangerMsg of [
+    'Bạn có chắc chắn muốn đổi phần quà này với 300 điểm?',
+    'Xác nhận bình chọn đội hình TOTY? Không thể hoàn tác.',
+    'Xác nhận tiêu 20 FC để quay?',
+  ]) {
+    assert.equal(totyEval.isSafeAutoDismissPopup(dangerMsg), false, `Must protect TOTY dialog: ${dangerMsg}`);
+  }
+
+  // v1.0.5 hardening: direct /user/login bypass (avoids .popup-login), userState/accountName netScanAuth, p2TotalSpins, and unbound-account cancel ("Để sau")
+  assert.ok(raw.includes("W.location.assign('/user/login?next=' + encodeURIComponent(location.href))"));
+  assert.ok(raw.includes("a.login-platforms__item--garena"));
+  assert.ok(raw.includes("j, j.payload, j.data, j.user, j.result, j.userState,"));
+  assert.ok(raw.includes("c.account_name || c.accountName"));
+  assert.ok(raw.includes("typeof o.p2TotalSpins === 'number' && typeof o.p2SpentSpins === 'number'"));
+  assert.equal(stopRe.test('Để sử dụng tính năng, bạn cần liên kết tài khoản Garena với FC Online.'), true);
+  assert.ok(raw.includes("const laterBtn = hit.el.querySelector && hit.el.querySelector('.swal2-cancel, .swal2-close');"));
 });
 
 

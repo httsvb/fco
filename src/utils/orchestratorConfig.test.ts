@@ -76,12 +76,13 @@ test('filterExpiredFromQueue and applyPreset exclude expired events', () => {
   assert.equal(applyPreset('none', statusMap).length, 0);
 });
 
-test('active general events (dcss, legends, bilac, fcpro, skht, epl) default ON while expired (allstar, ngayhoi, typhu, vqtg) & opt-in sites stay OFF by default', () => {
+test('active general events (toty, dcss, legends, bilac, fcpro, skht, epl) default ON while expired (allstar, ngayhoi, typhu, vqtg) & opt-in sites stay OFF by default', () => {
   const optInHosts = [
     'fcohub.fconline.garena.vn',
     'hocvien.fconline.garena.vn',
     'cyber.fconline.garena.vn',
   ];
+  assert.ok(DEFAULT_ORCH_CONFIG.queue.includes('toty.fconline.garena.vn'));
   assert.ok(DEFAULT_ORCH_CONFIG.queue.includes('dcss.fconline.garena.vn'));
   assert.ok(DEFAULT_ORCH_CONFIG.queue.includes('legends.fconline.garena.vn'));
   assert.ok(DEFAULT_ORCH_CONFIG.queue.includes('bilac.fconline.garena.vn'));
@@ -172,7 +173,8 @@ test('buildCustomizedUserscript injects valid JS (including Multi-Acc list) into
   const generated = buildCustomizedUserscript(template, customConfig);
   const expectedSig = computeConfigSignature(customConfig);
 
-  assert.ok(expectedSig.startsWith('v1.0.3-'));
+  assert.equal(getEventEntryUrl('toty.fconline.garena.vn'), 'https://toty.fconline.garena.vn/');
+  assert.ok(expectedSig.startsWith('v1.0.5-'));
   assert.ok(generated.includes(expectedSig));
   assert.ok(generated.includes('"waitPageLoad": true'));
   assert.ok(generated.includes('"autoFilterExpired": true'));

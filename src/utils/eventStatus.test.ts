@@ -53,6 +53,32 @@ test('classifyEventProbe handles /api/app/param active and expired dates', () =>
   });
   assert.equal(expired.status, 'expired');
   assert.equal(expired.reason, 'Hết hạn 30/11/2026');
+
+  const totyActive = classifyEventProbe({
+    host: 'toty.fconline.garena.vn',
+    rootStatus: 200,
+    paramData: {
+      startTime: '2026-12-15T00:00:00+07:00',
+      missionStopAt: '2027-01-22T23:59:59+07:00',
+      phase2EndAt: null,
+    },
+    nowMs: Date.parse('2026-12-15T20:00:00+07:00'),
+  });
+  assert.equal(totyActive.status, 'active');
+  assert.equal(totyActive.reason, 'Đang mở đến 22/01/2027');
+
+  const totyExpired = classifyEventProbe({
+    host: 'toty.fconline.garena.vn',
+    rootStatus: 200,
+    paramData: {
+      startTime: '2026-12-15T00:00:00+07:00',
+      missionStopAt: '2027-01-22T23:59:59+07:00',
+      phase2EndAt: null,
+    },
+    nowMs: Date.parse('2027-01-23T01:00:00+07:00'),
+  });
+  assert.equal(totyExpired.status, 'expired');
+  assert.equal(totyExpired.reason, 'Hết hạn 22/01/2027');
 });
 
 test('classifyEventProbe handles /api/user/get event_ended, EPL period, and bundle date fallback for typhu/vqtg', () => {
