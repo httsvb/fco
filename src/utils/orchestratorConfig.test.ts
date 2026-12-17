@@ -174,7 +174,7 @@ test('buildCustomizedUserscript injects valid JS (including Multi-Acc list) into
   const expectedSig = computeConfigSignature(customConfig);
 
   assert.equal(getEventEntryUrl('toty.fconline.garena.vn'), 'https://toty.fconline.garena.vn/');
-  assert.ok(expectedSig.startsWith('v1.0.5-'));
+  assert.ok(expectedSig.startsWith('v1.0.6-'));
   assert.ok(generated.includes(expectedSig));
   assert.ok(generated.includes('"waitPageLoad": true'));
   assert.ok(generated.includes('"autoFilterExpired": true'));

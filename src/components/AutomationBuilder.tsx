@@ -425,7 +425,7 @@ export function AutomationBuilder({
               Quy trình tự động trên mỗi web
             </h2>
             <p className="text-xs text-slate-500 mt-0.5">
-              Cấu hình này được nhúng trực tiếp vào file AUTO SỰ KIỆN FCO v1.0.5 khi bạn tải hoặc sao chép.
+              Cấu hình này được nhúng trực tiếp vào file AUTO SỰ KIỆN FCO v1.0.6 khi bạn tải hoặc sao chép.
             </p>
           </div>
 

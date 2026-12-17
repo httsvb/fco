@@ -563,7 +563,7 @@ test('v2.2.5 supports FC Pro All-Star 2026 (fcpro) live play-new DOM, GSAP cut, 
   );
 
   // 4) Default queue in ORCH_DEFAULTS includes all 7 active general daily free-mission events
-  assert.ok(raw.includes("configSig: 'v1.0.5-default'"));
+  assert.ok(raw.includes("configSig: 'v1.0.6-default'"));
   const defStart = raw.indexOf('/* __FCO_ORCH_CONFIG_START__ */');
   const defEnd = raw.indexOf('/* __FCO_ORCH_CONFIG_END__ */');
   const defBlock = raw.slice(defStart, defEnd);
@@ -949,6 +949,42 @@ test('v1.0.4 supports 27 Team of the Year (toty.fconline.garena.vn): live select
   assert.ok(raw.includes("typeof o.p2TotalSpins === 'number' && typeof o.p2SpentSpins === 'number'"));
   assert.equal(stopRe.test('Để sử dụng tính năng, bạn cần liên kết tài khoản Garena với FC Online.'), true);
   assert.ok(raw.includes("const laterBtn = hit.el.querySelector && hit.el.querySelector('.swal2-cancel, .swal2-close');"));
+
+  // v1.0.6 hardening: TOTY isSpinning (.isProcessing / disabled spin btn), user/rewards ignored from spin history,
+  // Phase 2 p2TotalSpins priority, readMissionSpins for TOTY, and BILAC auto-expiry DOM/bundle fallback
+  assert.ok(
+    raw.includes("HOST === 'toty.fconline.garena.vn' && !!(document.querySelector('.isProcessing, [class*=\"_isProcessing_\"]') || document.querySelector('[class*=\"lucky-wheel__spin-actions\"] button:disabled'))"),
+    'orchTick isSpinning must guard TOTY .isProcessing and disabled spin buttons',
+  );
+  assert.ok(
+    raw.includes("HOST === 'toty.fconline.garena.vn' && typeof o.p2TotalSpins === 'number' && typeof o.p2SpentSpins === 'number' && o.p2TotalSpins > 0"),
+    'netScanTurns must prioritize TOTY Phase 2 p2TotalSpins once Phase 2 starts',
+  );
+  assert.ok(
+    raw.includes("document.querySelector('[class*=\"lucky-wheel__missions-count\"]')"),
+    'readMissionSpins must read TOTY lucky-wheel__missions-count',
+  );
+  assert.ok(
+    raw.includes("HOST === 'bilac.fconline.garena.vn' || HOST === 'typhu.fconline.garena.vn' || HOST === 'vqtg.fconline.garena.vn'"),
+    'orchProbeCurrentExpired must include bilac.fconline.garena.vn in DOM/bundle date-range expiry fallback',
+  );
+
+  const ignoreReMatch = raw.match(/const IGNORE_URL_RE = (\/[\s\S]*?\/[a-z]*);/);
+  const rewardReMatch = raw.match(/const REWARD_URL_RE = (\/[\s\S]*?\/[a-z]*);/);
+  assert.ok(ignoreReMatch && rewardReMatch, 'IGNORE_URL_RE and REWARD_URL_RE must exist');
+  const ignoreRe = new Function(`return ${ignoreReMatch[1]};`)() as RegExp;
+  const rewardRe = new Function(`return ${rewardReMatch[1]};`)() as RegExp;
+  assert.equal(
+    ignoreRe.test('https://toty.fconline.garena.vn/api/app/user/rewards?sources=vote&sources=announce'),
+    true,
+    'Passive GET /api/app/user/rewards on TOTY must be ignored by spin history scanner',
+  );
+  assert.equal(
+    !ignoreRe.test('https://toty.fconline.garena.vn/api/app/user/spin') &&
+      rewardRe.test('https://toty.fconline.garena.vn/api/app/user/spin'),
+    true,
+    'POST /api/app/user/spin on TOTY must still be captured for spin reward history',
+  );
 });
 
 
