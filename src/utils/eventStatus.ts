@@ -357,6 +357,7 @@ const BUNDLE_DATE_FALLBACK_HOSTS = new Set([
   'typhu.fconline.garena.vn',
   'vqtg.fconline.garena.vn',
   'bilac.fconline.garena.vn',
+  'tcss.fconline.garena.vn',
 ]);
 
 // Hosts exposing public event schedule in /api/app/config (params.rule)

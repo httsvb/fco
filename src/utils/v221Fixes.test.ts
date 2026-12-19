@@ -563,7 +563,7 @@ test('v2.2.5 supports FC Pro All-Star 2026 (fcpro) live play-new DOM, GSAP cut, 
   );
 
   // 4) Default queue in ORCH_DEFAULTS includes all 7 active general daily free-mission events
-  assert.ok(raw.includes("configSig: 'v1.0.6-default'"));
+  assert.ok(raw.includes("configSig: 'v1.0.7-default'"));
   const defStart = raw.indexOf('/* __FCO_ORCH_CONFIG_START__ */');
   const defEnd = raw.indexOf('/* __FCO_ORCH_CONFIG_END__ */');
   const defBlock = raw.slice(defStart, defEnd);
@@ -571,13 +571,14 @@ test('v2.2.5 supports FC Pro All-Star 2026 (fcpro) live play-new DOM, GSAP cut, 
     'toty.fconline.garena.vn',
     'dcss.fconline.garena.vn',
     'legends.fconline.garena.vn',
-    'bilac.fconline.garena.vn',
+    'tcss.fconline.garena.vn',
     'fcpro.fconline.garena.vn',
     'skht.fconline.garena.vn',
     'epl.fconline.garena.vn',
   ]) {
     assert.ok(defBlock.includes(host), `Expected ${host} in ORCH_DEFAULTS.queue`);
   }
+  assert.equal(defBlock.includes('bilac.fconline.garena.vn'), false, 'Expired bilac must not be in default queue');
 });
 
 test('v2.2.6 skips non-existent Vua FD tab on fcpro and advances past pre-open "sẽ được mở vào" popups without aborting side -> dream', () => {
@@ -965,8 +966,8 @@ test('v1.0.4 supports 27 Team of the Year (toty.fconline.garena.vn): live select
     'readMissionSpins must read TOTY lucky-wheel__missions-count',
   );
   assert.ok(
-    raw.includes("HOST === 'bilac.fconline.garena.vn' || HOST === 'typhu.fconline.garena.vn' || HOST === 'vqtg.fconline.garena.vn'"),
-    'orchProbeCurrentExpired must include bilac.fconline.garena.vn in DOM/bundle date-range expiry fallback',
+    raw.includes("HOST === 'tcss.fconline.garena.vn' || HOST === 'bilac.fconline.garena.vn' || HOST === 'typhu.fconline.garena.vn' || HOST === 'vqtg.fconline.garena.vn'"),
+    'orchProbeCurrentExpired must include tcss.fconline.garena.vn and bilac.fconline.garena.vn in DOM/bundle date-range expiry fallback',
   );
 
   const ignoreReMatch = raw.match(/const IGNORE_URL_RE = (\/[\s\S]*?\/[a-z]*);/);
@@ -985,6 +986,182 @@ test('v1.0.4 supports 27 Team of the Year (toty.fconline.garena.vn): live select
     true,
     'POST /api/app/user/spin on TOTY must still be captured for spin reward history',
   );
+});
+
+test('v1.0.7 gates all idle auto-claims/missions behind isAutoWorkAllowed and implements safe TOTY auto-voting', () => {
+  const { raw } = loadV221Helpers();
+  const eventStatusSrc = fs.readFileSync(
+    path.resolve(process.cwd(), 'src/utils/eventStatus.ts'),
+    'utf8',
+  );
+
+  // 1) Defaults must NOT auto-claim or auto-start on page load
+  assert.ok(raw.includes('autoUpdate: false,'), 'DEFAULTS.autoUpdate must be false in v1.0.7');
+  assert.ok(raw.includes('autoTurns: false,'), 'DEFAULTS.autoTurns must be false in v1.0.7');
+  assert.ok(raw.includes('totyVote: true,'), 'DEFAULTS.totyVote must default true in v1.0.7');
+  assert.ok(
+    eventStatusSrc.includes("'tcss.fconline.garena.vn'"),
+    'eventStatus.ts must include tcss.fconline.garena.vn',
+  );
+  const bdfStart = eventStatusSrc.indexOf('const BUNDLE_DATE_FALLBACK_HOSTS');
+  const bdfBlock = eventStatusSrc.slice(bdfStart, bdfStart + 260);
+  assert.ok(
+    bdfBlock.includes("'tcss.fconline.garena.vn'"),
+    'BUNDLE_DATE_FALLBACK_HOSTS must include tcss.fconline.garena.vn',
+  );
+
+  // 2) Structural idle guards across boot / mcFinish / missionCheckStart / tcssTick / ncssTick / doTick
+  assert.ok(raw.includes('if (!fromUser && !isAutoWorkAllowed()) return;'));
+  assert.ok(raw.includes('if (!((isOrchRunningNow() && ORCH.doMissions) || (S.autoOn && S.autoUpdate))) return;'));
+  assert.ok(raw.includes('if (!MC.running && isAutoWorkAllowed() && (S.autoUpdate || isOrchRunningNow()) && siteAuthState() !== \'out\' && !mcBounceBlocked())'));
+  assert.match(raw, /if\s*\(allowWork\)\s*\{\s*try\s*\{\s*ncssAuxTick\(now,\s*false\);\s*\}\s*catch\s*\(eNA\)\s*\{\}\s*\}/);
+  assert.ok(raw.includes('if (!S.autoOn && allowOrchStart) {'));
+  assert.ok(raw.includes('if (!S.autoOn && allowOrchStart && now >= (engine.gateAt || 0)'));
+  assert.ok(raw.includes('if (!S.autoOn && isOrchRunningNow() && tr.found && tr.n !== null && tr.n > 0)'));
+
+  // 3) Behavioral test of isAutoWorkAllowed()
+  const fnMatch = raw.match(/function isOrchRunningNow\(\) \{[\s\S]*?\n  \}\n  function isAutoWorkAllowed\(\) \{[\s\S]*?\n  \}/);
+  assert.ok(fnMatch, 'isOrchRunningNow & isAutoWorkAllowed must exist');
+  const evalGate = (orchActive: boolean, autoOn: boolean) => {
+    const fn = new Function('ORCH', 'S', `${fnMatch[0]}; return isAutoWorkAllowed();`);
+    return fn({ active: orchActive }, { autoOn });
+  };
+  assert.equal(evalGate(false, false), false, 'Must block auto work when both ORCH and AUTO are OFF');
+  assert.equal(evalGate(true, false), true, 'Must allow auto work when ORCH is ON');
+  assert.equal(evalGate(false, true), true, 'Must allow auto work when AUTO is ON');
+
+  // 4) Behavioral test of totyVoteTick safety (idle block, Point Shop block, already-voted detection, submit flow)
+  const tvStart = raw.indexOf('const TOTY_FORMATIONS = {');
+  const tvEnd = raw.indexOf("const NCSS_TAG = (HOST === 'dcss.fconline.garena.vn')");
+  assert.ok(tvStart >= 0 && tvEnd > tvStart, 'TOTY auto-vote block must exist');
+  const tvCode = raw.slice(tvStart, tvEnd);
+
+  const makeTotyHarness = (opts: {
+    allowWork: boolean;
+    orchActive?: boolean;
+    totyAutoVote?: boolean;
+    totyVote?: boolean;
+    swalText?: string;
+    swalClass?: string;
+    cntText?: string;
+    confirmBtnVisible?: boolean;
+  }) => {
+    const clicks: string[] = [];
+    const cfBtn = { id: 'swal-cf', text: 'Xác nhận' };
+    const submitBtn = { id: 'submit-btn', text: 'XÁC NHẬN BÌNH CHỌN' };
+    const sw = opts.swalText
+      ? {
+          text: opts.swalText,
+          classList: { contains: (c: string) => (opts.swalClass || '').split(' ').includes(c) },
+          querySelector: (sel: string) => (sel === '.swal2-confirm' ? cfBtn : null),
+        }
+      : null;
+    const cntEl = opts.cntText ? { text: opts.cntText } : null;
+    const doc = {
+      querySelector: (sel: string) => {
+        if (sel.includes('player-select__picked-count')) return cntEl;
+        if (sel.includes('player-select__confirm-btn')) return opts.confirmBtnVisible ? submitBtn : null;
+        return null;
+      },
+      querySelectorAll: () => [],
+    };
+    const fn = new Function(
+      'HOST',
+      'ORCH',
+      'S',
+      'MC',
+      'engine',
+      'document',
+      'isAutoWorkAllowed',
+      'isOrchRunningNow',
+      'missionBoardScope',
+      'siteAuthState',
+      'swalPopup',
+      'findConfirmIn',
+      'visible',
+      'isDisabled',
+      'textOf',
+      'classOf',
+      'fireClick',
+      'setStatus',
+      'addLog',
+      `${tvCode}\nreturn { totyVoteTick, TOTY_VOTE };`,
+    );
+    const res = fn(
+      'toty.fconline.garena.vn',
+      { active: !!opts.orchActive, totyAutoVote: opts.totyAutoVote ?? true },
+      { totyVote: opts.totyVote ?? true, totyFormation: '4-3-3' },
+      { running: false },
+      { reloading: false },
+      doc,
+      () => opts.allowWork,
+      () => !!opts.orchActive,
+      () => null,
+      () => 'in',
+      () => sw,
+      () => cfBtn,
+      (el: unknown) => !!el,
+      () => false,
+      (el: { text?: string }) => el?.text || '',
+      () => '',
+      (el: { id?: string }) => clicks.push(el?.id || 'unknown'),
+      () => {},
+      () => {},
+    ) as { totyVoteTick: (now: number) => boolean; TOTY_VOTE: { done: boolean } };
+    return { ...res, clicks };
+  };
+
+  // Idle -> refuses to click anything
+  const hIdle = makeTotyHarness({
+    allowWork: false,
+    swalText: 'Bạn có chắc chắn muốn gửi sơ đồ 4-3-3 và 11 cầu thủ này không?',
+  });
+  assert.equal(hIdle.totyVoteTick(10000), false);
+  assert.deepEqual(hIdle.clicks, []);
+
+  // Point Shop exchange dialog -> NEVER clicks
+  const hShop = makeTotyHarness({
+    allowWork: true,
+    swalText: 'Bạn có chắc chắn muốn đổi điểm lấy gói cầu thủ này không?',
+  });
+  assert.equal(hShop.totyVoteTick(10000), false);
+  assert.deepEqual(hShop.clicks, []);
+
+  // Already submitted -> marks done without clicking
+  const hDone = makeTotyHarness({
+    allowWork: true,
+    cntText: 'Bạn đã gửi bình chọn và không thể thay đổi.',
+  });
+  assert.equal(hDone.totyVoteTick(10000), false);
+  assert.equal(hDone.TOTY_VOTE.done, true);
+  assert.deepEqual(hDone.clicks, []);
+
+  // 11/11 picked -> clicks submit button
+  const hSubmit = makeTotyHarness({
+    allowWork: true,
+    cntText: 'Đã chọn 11/11 cầu thủ',
+    confirmBtnVisible: true,
+  });
+  assert.equal(hSubmit.totyVoteTick(10000), true);
+  assert.deepEqual(hSubmit.clicks, ['submit-btn']);
+
+  // Valid lineup confirm Swal -> clicks confirm
+  const hConfirm = makeTotyHarness({
+    allowWork: true,
+    swalText: 'Bạn có chắc chắn muốn gửi sơ đồ 4-3-3 và 11 cầu thủ này không?',
+    swalClass: 'popup-lineup-confirm',
+  });
+  assert.equal(hConfirm.totyVoteTick(10000), true);
+  assert.deepEqual(hConfirm.clicks, ['swal-cf']);
+
+  // Success Swal -> marks done & clicks close
+  const hSuccess = makeTotyHarness({
+    allowWork: true,
+    swalText: 'Bình chọn của bạn đã được gửi thành công.',
+  });
+  assert.equal(hSuccess.totyVoteTick(10000), true);
+  assert.equal(hSuccess.TOTY_VOTE.done, true);
+  assert.deepEqual(hSuccess.clicks, ['swal-cf']);
 });
 
 

@@ -425,7 +425,7 @@ export function AutomationBuilder({
               Quy trình tự động trên mỗi web
             </h2>
             <p className="text-xs text-slate-500 mt-0.5">
-              Cấu hình này được nhúng trực tiếp vào file AUTO SỰ KIỆN FCO v1.0.6 khi bạn tải hoặc sao chép.
+              Cấu hình này được nhúng trực tiếp vào file AUTO SỰ KIỆN FCO v1.0.7 khi bạn tải hoặc sao chép.
             </p>
           </div>
 
@@ -502,6 +502,25 @@ export function AutomationBuilder({
                 </strong>
                 <span className="text-xs text-slate-500">
                   Chạy trên các trang đang mở có khu dự đoán (FCPRO, EPL...).
+                </span>
+              </span>
+            </label>
+
+            <label className="flex items-start gap-3 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={config.totyAutoVote}
+                onChange={(e) =>
+                  onChange({ ...config, totyAutoVote: e.target.checked })
+                }
+                className="mt-0.5 h-4 w-4 rounded border-slate-300 accent-emerald-600 cursor-pointer"
+              />
+              <span className="text-sm text-slate-800 leading-snug">
+                <strong className="font-medium block text-slate-900">
+                  Tự bình chọn đội hình 27 TOTY
+                </strong>
+                <span className="text-xs text-slate-500">
+                  Chọn sơ đồ, tích đủ 11 cầu thủ và xác nhận gửi bình chọn (chỉ chạy khi AUTO bật, không chạm Shop điểm hay FC/MC).
                 </span>
               </span>
             </label>

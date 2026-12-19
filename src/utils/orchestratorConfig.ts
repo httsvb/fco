@@ -19,6 +19,7 @@ export interface OrchestratorConfig {
   doMissions: boolean;
   doCards: boolean;
   doPred: boolean;
+  totyAutoVote: boolean;
   qbvAutoVote: boolean;
   autoSwitch: boolean;
   autoFilterExpired: boolean;
@@ -36,10 +37,10 @@ export const FCO_EVENTS: readonly FcoEventItem[] = [
     host: 'toty.fconline.garena.vn',
     code: 'TOTY',
     name: '27 Team of the Year',
-    capabilities: 'Nhiệm vụ hằng ngày (4 lượt/ngày) · Vòng quay TOTY miễn phí · Cắt animation GSAP · Khóa Shop điểm & Bình chọn',
+    capabilities: 'Nhiệm vụ hằng ngày (4 lượt/ngày) · Vòng quay TOTY miễn phí · Tự bình chọn đội hình 27 TOTY · Cắt GSAP · Khóa Shop điểm',
     hasPred: false,
     defaultSelected: true,
-    cautionNote: 'Chỉ nhận nhiệm vụ & quay lượt miễn phí — giữ nguyên Shop đổi điểm, Bình chọn & Đối đầu chuyên gia thủ công',
+    cautionNote: 'Chỉ nhận nhiệm vụ, quay miễn phí & tự bình chọn 11 cầu thủ (khi bật) — khóa Shop đổi điểm, Đối đầu chuyên gia & FC/MC',
   },
   {
     host: 'dcss.fconline.garena.vn',
@@ -136,9 +137,10 @@ export const FCO_EVENTS: readonly FcoEventItem[] = [
     host: 'tcss.fconline.garena.vn',
     code: 'TCSS',
     name: 'Tuyển Chọn Siêu Sao',
-    capabilities: 'Nhiệm vụ · Chế độ nhanh · Chỉ quay miễn phí',
+    capabilities: 'Nhiệm vụ hằng ngày · Chế độ nhanh · Chỉ quay lượt miễn phí · Khóa FC/MC',
     hasPred: false,
-    defaultSelected: false,
+    defaultSelected: true,
+    cautionNote: 'Khóa tuyệt đối lượt trả phí FC/MC & vòng quay Vé — chỉ nhận nhiệm vụ & quay lượt miễn phí',
   },
   {
     host: 'bilac.fconline.garena.vn',
@@ -146,7 +148,7 @@ export const FCO_EVENTS: readonly FcoEventItem[] = [
     name: 'Bi Lắc FCO',
     capabilities: 'Nhiệm vụ hằng ngày · Quay miễn phí · Tắt hiệu ứng & cắt GSAP · Khóa FC/MC',
     hasPred: false,
-    defaultSelected: true,
+    defaultSelected: false,
     cautionNote: 'Khóa tuyệt đối lượt trả phí FC/MC — chỉ nhận nhiệm vụ & quay lượt miễn phí',
   },
   {
@@ -219,6 +221,7 @@ export const DEFAULT_ORCH_CONFIG: OrchestratorConfig = {
   doMissions: true,
   doCards: true,
   doPred: true,
+  totyAutoVote: true,
   qbvAutoVote: false,
   autoSwitch: true,
   autoFilterExpired: true,
@@ -306,6 +309,7 @@ export function computeConfigSignature(config: OrchestratorConfig): string {
     m: config.doMissions,
     c: config.doCards,
     p: config.doPred,
+    tv: config.totyAutoVote !== false,
     qv: config.qbvAutoVote,
     sw: config.autoSwitch,
     fe: config.autoFilterExpired,
@@ -320,7 +324,7 @@ export function computeConfigSignature(config: OrchestratorConfig): string {
     hash ^= payload.charCodeAt(i);
     hash = Math.imul(hash, 16777619);
   }
-  return `v1.0.6-${(hash >>> 0).toString(36)}`;
+  return `v1.0.7-${(hash >>> 0).toString(36)}`;
 }
 
 export const GITHUB_USERSCRIPT_URL =
@@ -364,6 +368,7 @@ export function buildCustomizedUserscript(
     doMissions: Boolean(config.doMissions),
     doCards: Boolean(config.doCards),
     doPred: Boolean(config.doPred),
+    totyAutoVote: config.totyAutoVote !== false,
     qbvAutoVote: Boolean(config.qbvAutoVote),
     autoSwitch: Boolean(config.autoSwitch),
     autoFilterExpired: Boolean(config.autoFilterExpired),
