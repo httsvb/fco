@@ -13,7 +13,7 @@ import {
 import { formatBytes, parseUserscriptMeta } from './utils/scriptParser';
 
 const SCRIPT_URL = '/assets/aistudio/fc_9b29d545.txt';
-const DOWNLOAD_FILENAME = 'auto-su-kien-fco-v1.0.7.user.js';
+const DOWNLOAD_FILENAME = 'auto-su-kien-fco-v1.0.9.user.js';
 
 const SETUP_STEPS = [
   {
@@ -247,7 +247,7 @@ export default function App() {
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-6 border-b border-slate-200">
           <div className="space-y-1.5 min-w-0">
             <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 text-balance">
-              AUTO SỰ KIỆN FCO v{meta?.version || '1.0.7'}
+              AUTO SỰ KIỆN FCO v{meta?.version || '1.0.9'}
             </h1>
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500 tabular-nums">
               <span>{config.queue.length} sự kiện trong chuỗi</span>
@@ -356,7 +356,7 @@ export default function App() {
           <section className="bg-white border border-slate-200 rounded-xl divide-y divide-slate-200">
             <div className="p-6">
               <h2 className="text-lg font-semibold text-slate-900">
-                Cách hoạt động AUTO SỰ KIỆN FCO v{meta?.version || '1.0.7'}
+                Cách hoạt động AUTO SỰ KIỆN FCO v{meta?.version || '1.0.9'}
               </h2>
               <p className="mt-1 text-sm text-slate-600">
                 Công cụ tự kiểm tra hạn từng sự kiện trực tiếp từ máy chủ Garena để lọc bỏ trang đã kết thúc, hỗ trợ chạy tuần tự nhiều tài khoản Garena (lưu cục bộ qua <span className="font-mono text-slate-800">GM_getValue / GM_setValue</span>) và gắn sẵn <span className="font-mono text-slate-800">@updateURL / @downloadURL</span> để Violentmonkey tự cập nhật từ GitHub <span className="font-mono text-slate-800">httsvb/fco</span>.

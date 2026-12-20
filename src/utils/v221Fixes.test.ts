@@ -562,14 +562,13 @@ test('v2.2.5 supports FC Pro All-Star 2026 (fcpro) live play-new DOM, GSAP cut, 
     false,
   );
 
-  // 4) Default queue in ORCH_DEFAULTS includes all 7 active general daily free-mission events
-  assert.ok(raw.includes("configSig: 'v1.0.7-default'"));
+  // 4) Default queue in ORCH_DEFAULTS includes all 6 active general daily free-mission events (DCSS expired 20/12/2026)
+  assert.ok(raw.includes("configSig: 'v1.0.9-default'"));
   const defStart = raw.indexOf('/* __FCO_ORCH_CONFIG_START__ */');
   const defEnd = raw.indexOf('/* __FCO_ORCH_CONFIG_END__ */');
   const defBlock = raw.slice(defStart, defEnd);
   for (const host of [
     'toty.fconline.garena.vn',
-    'dcss.fconline.garena.vn',
     'legends.fconline.garena.vn',
     'tcss.fconline.garena.vn',
     'fcpro.fconline.garena.vn',
@@ -578,7 +577,16 @@ test('v2.2.5 supports FC Pro All-Star 2026 (fcpro) live play-new DOM, GSAP cut, 
   ]) {
     assert.ok(defBlock.includes(host), `Expected ${host} in ORCH_DEFAULTS.queue`);
   }
+  assert.equal(defBlock.includes('dcss.fconline.garena.vn'), false, 'Expired dcss must not be in default queue');
   assert.equal(defBlock.includes('bilac.fconline.garena.vn'), false, 'Expired bilac must not be in default queue');
+  assert.ok(
+    raw.includes("if (!S.autoOn && isOrchRunningNow() && ORCH.phase === 'cards' && tr.found && tr.n !== null && tr.n > 0)"),
+    'TCSS auto-start under orchestrator must wait for cards phase',
+  );
+  assert.ok(
+    raw.includes('phaseElapsed < 40000'),
+    'TOTY voting wait cap should allow 40s headroom on slow connections',
+  );
 });
 
 test('v2.2.6 skips non-existent Vua FD tab on fcpro and advances past pre-open "sẽ được mở vào" popups without aborting side -> dream', () => {
@@ -1163,6 +1171,143 @@ test('v1.0.7 gates all idle auto-claims/missions behind isAutoWorkAllowed and im
   assert.equal(hSuccess.TOTY_VOTE.done, true);
   assert.deepEqual(hSuccess.clicks, ['swal-cf']);
 });
+
+test('v1.0.8 prevents idle auto-claim/missions from persisted S flags, deadWatch, and predTick', () => {
+  const { raw } = loadV221Helpers();
+
+  // 1) sanitizeSettingsForStorage strips runtime flags (autoOn/predOn/pgPaused) while preserving user prefs
+  const sanMatch = raw.match(/function sanitizeSettingsForStorage\(src\) \{[\s\S]*?\n  \}/);
+  assert.ok(sanMatch, 'sanitizeSettingsForStorage must exist');
+  const sanitizeSettingsForStorage = new Function(`${sanMatch[0]}; return sanitizeSettingsForStorage;`)() as (
+    src: Record<string, unknown>,
+  ) => Record<string, unknown>;
+  const cleaned = sanitizeSettingsForStorage({
+    autoOn: true,
+    predOn: true,
+    pgPaused: true,
+    cssKill: true,
+    delay: 160,
+    totyVote: true,
+  });
+  assert.equal(cleaned.autoOn, false);
+  assert.equal(cleaned.predOn, false);
+  assert.equal(cleaned.pgPaused, false);
+  assert.equal(cleaned.cssKill, true);
+  assert.equal(cleaned.delay, 160);
+  assert.equal(cleaned.totyVote, true);
+
+  // 2) Boot + storage migration must wipe stale autoOn/autoUpdate/autoTurns/pgPaused and NEVER resurrect S.autoOn from pgPaused
+  assert.ok(raw.includes('if (S.v108IdleFix !== 1)'), 'v108IdleFix one-time migration must exist');
+  assert.ok(raw.includes('GM_setValue(HK(\'fco_ss_settings\'), sanitizeSettingsForStorage(S))'));
+  assert.ok(!raw.includes('if (S.pgPaused && !S.autoOn) { S.pgPaused = false; S.autoOn = true;'), 'boot() must never resurrect S.autoOn from pgPaused');
+  assert.ok(!raw.includes('S.autoUpdate = !!ORCH.doMissions;'), 'orchStart must not persist S.autoUpdate = true into idle settings');
+
+  // 3) deadWatch, qbvAuxTick, eplPredTick, and predTick must all guard idle execution
+  assert.ok(raw.includes('if (!isAutoWorkAllowed() && !S.predOn) return;'), 'deadWatch must do nothing when idle');
+  assert.ok(raw.includes('if (!S.predOn && EPLP.mode === \'idle\') return;'), 'eplPredTick must not click popups when predOn is false');
+  assert.ok(
+    raw.includes("if (!S.predOn && !PRED.busy && !(HAS_IC && typeof ICP !== 'undefined' && ICP.mode !== 'idle') && !(HAS_EPL && typeof EPLP !== 'undefined' && EPLP.mode !== 'idle')) return;"),
+    'predTick must exit immediately when idle',
+  );
+  assert.ok(raw.includes('if (c.checked && isAutoWorkAllowed()) missionCheckStart();'), 'autoUpdate checkbox must only start missions if auto work is allowed');
+});
+
+test('v1.0.8 cleanly resets runtime state on orchStart restart without reload and guards stale cross-tab stops', () => {
+  const { raw } = loadV221Helpers();
+
+  // 1) Pure cross-tab stop guard rejects stale !latest.active reads right after Start or older than startedAt
+  const crossMatch = raw.match(/function shouldCrossTabStopOrch\(latest, localActive, startedAt, now\) \{[\s\S]*?\n  \}/);
+  assert.ok(crossMatch, 'shouldCrossTabStopOrch must exist');
+  const shouldCrossTabStopOrch = new Function(`${crossMatch[0]}; return shouldCrossTabStopOrch;`)() as (
+    latest: Record<string, unknown> | null,
+    localActive: boolean,
+    startedAt: number,
+    now: number,
+  ) => boolean;
+
+  const t0 = 1_700_000_000_000;
+  // Stale write within 1500ms of clicking Start -> must NOT stop
+  assert.equal(shouldCrossTabStopOrch({ active: false, updatedAt: t0 + 500 }, true, t0, t0 + 800), false);
+  // Stale write with updatedAt <= startedAt even after 1500ms -> must NOT stop
+  assert.equal(shouldCrossTabStopOrch({ active: false, updatedAt: t0 - 100 }, true, t0, t0 + 5000), false);
+  assert.equal(shouldCrossTabStopOrch({ active: false, updatedAt: t0 }, true, t0, t0 + 5000), false);
+  // Genuine newer stop from another tab after 1500ms -> MUST stop
+  assert.equal(shouldCrossTabStopOrch({ active: false, updatedAt: t0 + 2000 }, true, t0, t0 + 2500), true);
+  // Active in storage -> must NOT stop
+  assert.equal(shouldCrossTabStopOrch({ active: true, updatedAt: t0 + 2000 }, true, t0, t0 + 2500), false);
+
+  // 2) Behavioral test of resetLocalRuntimeForNewRun()
+  const resetMatch = raw.match(/function resetLocalRuntimeForNewRun\(nowTs\) \{[\s\S]*?\n  \}\n\n  function orchStart/);
+  assert.ok(resetMatch, 'resetLocalRuntimeForNewRun must exist right before orchStart');
+  const resetCode = resetMatch[0].replace(/\n\n  function orchStart$/, '');
+
+  const removedKeys: string[] = [];
+  let bounceCleared = false;
+  const MC = { running: true, done: true, phase: 'claim', tries: 9, updUsed: 2, gotClaims: 3, updAt: 999, sawBoard: true, updNoEffect: 2, retries: 4, claimedEls: new WeakSet<object>() };
+  const dummyEl = {};
+  MC.claimedEls.add(dummyEl);
+  const engine = { noTurnHoldUntil: t0 + 600000, gateAt: t0 + 9000, deadClickStreak: 5, spinLockUntil: t0 + 9000, lastPlay: t0 - 50, eplBallSince: t0 - 50, lastPopupEl: dummyEl, popupRepeat: 4, reloading: true, lastProgress: 0 };
+  const NET = { turns: 0, turnsAt: t0 - 1000, spinInFlight: 2 };
+  const PG = { holdUntil: t0 + 60000, blocked: true, lastEl: dummyEl, noResume: true, triesEl: dummyEl, tries: 3, closeAt: t0 };
+  const SKW = { noMoreUntil: t0 + 600000, allDoneAt: t0, phase: 'switch', blockSpin: true, switchTries: 3, deadline: t0 + 9000, endClean: { n: 5 } };
+  const TOTY_VOTE = { done: true, attempts: 5, actAt: t0, lastKind: 'done' };
+  const NCSS = { manualChecked: true, manualProbed: true, lastStatus: 'old', lastKey: 'old' };
+  const TCSS = { giftCount: 3, recvTries: 4, lastKey: 'old', lastStatus: 'old' };
+  const QBV = { auxAt: t0, at: t0 };
+  const PRED = { cooldown: t0 + 60000, busy: true, step: 'sent', tabsTried: 3, errRun: 2 };
+  const EPLP = { mode: 'sub', step: 'fill', autoSeq: 2, roundsTried: 4 };
+  const ICP = { mode: 'side', step: 'fill', autoSeq: 2, sideIdx: 3 };
+  const ORCH_RT = {
+    loginClickSentAt: t0 - 1000,
+    accSwitchInFlight: true,
+    eplFreePointsTried: true,
+    eplFreePointsAt: t0 - 1000,
+    lastMilestoneClickAt: t0 - 500,
+    cyberNavAt: t0 - 500,
+    expiredChecked: true,
+    zeroSince: t0 - 200,
+    startedAutoHere: true,
+    startedPredHere: true,
+    lastTurns: 0,
+    navSentAt: t0 - 100,
+    navTarget: 'toty.fconline.garena.vn',
+    lastActivityAt: 0,
+  };
+
+  const runReset = new Function(
+    'MC', 'mcClearBounce', 'engine', 'NET', 'PG', 'SKW', 'TOTY_VOTE', 'NCSS', 'TCSS', 'QBV', 'PRED', 'EPLP', 'ICP', 'ORCH_RT', 'deadStore',
+    `${resetCode}\nresetLocalRuntimeForNewRun(${t0});`,
+  );
+  runReset(
+    MC, () => { bounceCleared = true; }, engine, NET, PG, SKW, TOTY_VOTE, NCSS, TCSS, QBV, PRED, EPLP, ICP, ORCH_RT,
+    () => ({ removeItem: (k: string) => removedKeys.push(k) }),
+  );
+
+  assert.equal(MC.done, false, 'MC.done must be cleared on restart');
+  assert.equal(MC.running, false);
+  assert.equal(MC.retries, 0);
+  assert.equal(MC.claimedEls.has(dummyEl), false, 'MC.claimedEls must be refreshed');
+  assert.equal(bounceCleared, true);
+  assert.equal(engine.noTurnHoldUntil, 0, 'engine.noTurnHoldUntil must be cleared so cards phase does not exit in 0.9s');
+  assert.equal(engine.reloading, false);
+  assert.equal(NET.turns, null, 'stale NET.turns=0 must be cleared');
+  assert.equal(PG.holdUntil, 0, 'PG.holdUntil set by stopAuto must be cleared');
+  assert.equal(SKW.noMoreUntil, 0);
+  assert.equal(TOTY_VOTE.done, false);
+  assert.equal(PRED.cooldown, 0);
+  assert.equal(EPLP.mode, 'idle');
+  assert.equal(ICP.mode, 'idle');
+  assert.equal(ORCH_RT.loginClickSentAt, 0);
+  assert.equal(ORCH_RT.startedAutoHere, false);
+  assert.equal(ORCH_RT.lastActivityAt, t0);
+  assert.deepEqual(removedKeys, ['fco_ss_orch_login']);
+
+  // 3) orchStart must call resetLocalRuntimeForNewRun(now), set ORCH_RT.startedAt, and not skip missions via stale MC.done
+  assert.ok(raw.includes('resetLocalRuntimeForNewRun(now);'));
+  assert.ok(raw.includes('const skipMissionsNow = !ORCH.doMissions;'));
+  assert.ok(raw.includes('ORCH_RT.startedAt = now;'));
+});
+
 
 
 

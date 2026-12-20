@@ -76,19 +76,19 @@ test('filterExpiredFromQueue and applyPreset exclude expired events', () => {
   assert.equal(applyPreset('none', statusMap).length, 0);
 });
 
-test('active general events (toty, dcss, legends, tcss, fcpro, skht, epl) default ON while expired (bilac, allstar, ngayhoi, typhu, vqtg) & opt-in sites stay OFF by default', () => {
+test('active general events (toty, legends, tcss, fcpro, skht, epl) default ON while expired (dcss, bilac, allstar, ngayhoi, typhu, vqtg) & opt-in sites stay OFF by default', () => {
   const optInHosts = [
     'fcohub.fconline.garena.vn',
     'hocvien.fconline.garena.vn',
     'cyber.fconline.garena.vn',
   ];
   assert.ok(DEFAULT_ORCH_CONFIG.queue.includes('toty.fconline.garena.vn'));
-  assert.ok(DEFAULT_ORCH_CONFIG.queue.includes('dcss.fconline.garena.vn'));
   assert.ok(DEFAULT_ORCH_CONFIG.queue.includes('legends.fconline.garena.vn'));
   assert.ok(DEFAULT_ORCH_CONFIG.queue.includes('tcss.fconline.garena.vn'));
   assert.ok(DEFAULT_ORCH_CONFIG.queue.includes('fcpro.fconline.garena.vn'));
   assert.ok(DEFAULT_ORCH_CONFIG.queue.includes('skht.fconline.garena.vn'));
   assert.ok(DEFAULT_ORCH_CONFIG.queue.includes('epl.fconline.garena.vn'));
+  assert.equal(DEFAULT_ORCH_CONFIG.queue.includes('dcss.fconline.garena.vn'), false);
   assert.equal(DEFAULT_ORCH_CONFIG.queue.includes('bilac.fconline.garena.vn'), false);
   assert.equal(DEFAULT_ORCH_CONFIG.queue.includes('allstar.fconline.garena.vn'), false);
   assert.equal(DEFAULT_ORCH_CONFIG.queue.includes('ngayhoi.fconline.garena.vn'), false);
@@ -176,7 +176,7 @@ test('buildCustomizedUserscript injects valid JS (including Multi-Acc list) into
   const expectedSig = computeConfigSignature(customConfig);
 
   assert.equal(getEventEntryUrl('toty.fconline.garena.vn'), 'https://toty.fconline.garena.vn/');
-  assert.ok(expectedSig.startsWith('v1.0.7-'));
+  assert.ok(expectedSig.startsWith('v1.0.9-'));
   assert.ok(generated.includes(expectedSig));
   assert.ok(generated.includes('"waitPageLoad": true'));
   assert.ok(generated.includes('"totyAutoVote": true'));

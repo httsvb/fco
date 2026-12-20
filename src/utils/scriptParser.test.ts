@@ -17,11 +17,14 @@ test('parseUserscriptMeta parses real v1.0 AUTO SỰ KIỆN FCO userscript heade
   assert.equal(rootContent, content, 'Root auto-su-kien-fco.user.js must stay byte-for-byte synced with public/assets/aistudio/fc_9b29d545.txt');
   const meta = parseUserscriptMeta(content);
 
-  assert.equal(meta.version, '1.0.7');
+  assert.equal(meta.version, '1.0.9');
   assert.equal(meta.downloadUrl, 'https://raw.githubusercontent.com/httsvb/fco/main/auto-su-kien-fco.user.js');
   assert.equal(meta.updateUrl, 'https://raw.githubusercontent.com/httsvb/fco/main/auto-su-kien-fco.user.js');
   assert.equal(meta.author, 'Super Z');
   assert.ok(content.includes('function isAutoWorkAllowed('));
+  assert.ok(content.includes('function sanitizeSettingsForStorage('));
+  assert.ok(content.includes('function shouldCrossTabStopOrch('));
+  assert.ok(content.includes('function resetLocalRuntimeForNewRun('));
   assert.ok(content.includes('function totyVoteTick('));
   assert.ok(content.includes('function eplTeamModalOpen('));
   assert.ok(content.includes('function eplTeamTick('));

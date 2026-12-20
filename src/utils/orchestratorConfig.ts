@@ -48,8 +48,8 @@ export const FCO_EVENTS: readonly FcoEventItem[] = [
     name: 'Đường Chuyền Siêu Sao',
     capabilities: 'Nhiệm vụ thắng 1 trận XH · Quay lượt miễn phí mỗi ngày · Khóa FC/MC',
     hasPred: false,
-    defaultSelected: true,
-    cautionNote: 'Khóa tuyệt đối lượt trả phí FC/MC — chỉ nhận nhiệm vụ & quay lượt miễn phí',
+    defaultSelected: false,
+    cautionNote: 'Sự kiện đã kết thúc trưa 20/12/2026 (12:42) — chỉ bật lại nếu Garena mở đợt mới; khóa FC/MC',
   },
   {
     host: 'legends.fconline.garena.vn',
@@ -324,7 +324,7 @@ export function computeConfigSignature(config: OrchestratorConfig): string {
     hash ^= payload.charCodeAt(i);
     hash = Math.imul(hash, 16777619);
   }
-  return `v1.0.7-${(hash >>> 0).toString(36)}`;
+  return `v1.0.9-${(hash >>> 0).toString(36)}`;
 }
 
 export const GITHUB_USERSCRIPT_URL =
