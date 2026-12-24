@@ -1,8 +1,10 @@
 // ==UserScript==
-// @name         AUTO SỰ KIỆN FCO (Nhiệm vụ + Mở thẻ + Dự đoán + Đổi web — 20 sự kiện TOTY/DCSS/LEGENDS/FCPRO/SKHT/EPL...)
+// @name         AUTO SỰ KIỆN FCO (Nhiệm vụ + Mở thẻ + Dự đoán + Đổi web — 22 sự kiện XMAS/THANGCAP/TOTY/SKHT/EPL...)
 // @namespace    https://fconline.garena.vn/
-// @version      1.0.9
+// @version      1.1.0
 // @description  Tăng tốc + AUTO mở thẻ các trang FC Online: cắt animation AN TOÀN (0.001s - không gãy luồng quay như bản 0s), nén timer, CHECK NV ĐÚNG 1 LẦN khi vào/reload trang (hết spam nhận nhiệm vụ), tự ĐÓNG bảng nhiệm vụ bằng nút X (không reload oan), đọc số lượt, lịch sử mở thẻ có ảnh. Panel 2 tab: MỞ THẺ + DỰ ĐOÁN (tab dự đoán chỉ hiện ở trang CÓ khu dự đoán); CÀI ĐẶT + LỊCH SỬ + VỊ TRÍ PANEL + TAB ĐANG MỞ lưu RIÊNG THEO TỪNG TRANG (v1.9.4 - mỗi web một bộ UI riêng). VQTG (Vòng Quanh Thế Giới 3.0): FULL chức năng + vào ngay KHÔNG CẦN XOAY màn hình; lượt TRẢ PHÍ chỉ quay khi bật tùy chọn riêng. auth.garena.com: tự bấm Đăng nhập (cả nút "Đăng Nhập Ngay" SSO khi còn phiên). IC26 - INVITATIONAL CUP 2026 (v1.9.4): FULL chức năng kick-off (nút CHƠI, LƯỢT SÚT, Cập nhật NV, cắt animation, popup quà tự đóng) + DỰ ĐOÁN TRẬN (KQ + Trên/Dưới 14.5 + CHỌN MVP + điểm cược - điền chậm rãi xác minh từng bước, tự chỉnh điểm theo giới hạn site, tự dừng khi hết điểm) + DỰ ĐOÁN PHỤ (đội vô địch / VPL / vua FD) + BỘ TỨ SIÊU ĐẲNG (tự tích ĐỦ 4 VĐV) - tất cả theo BẢNG PICK CHUYÊN GIA riêng của IC26 (TAG/GCT/NK/T1/ADV/ADJ, cập nhật 22/09/2026 theo tỷ lệ ủng hộ của sự kiện). Fix v1.9.1: CVVN bỏ GSAP (reduced-motion); ESC đóng ĐÚNG ReactModal; X Swal đúng. v1.9.2: bảng pick ASIAD knock-out cho CVVN. v1.9.3: nút "Đăng Nhập Ngay" SSO + VQTG tự quay ("M. Phí" có khoảng trắng). v1.9.5: TỰ CHỌN MVP từng trận (mổ CSS thật: dropdown MVP của IC26 chỉ hiện khi :hover nên bản cũ không bao giờ bấm được option - giờ bấm THẲNG option ẩn bằng click programmatic + xác minh class active/chữ trên ô chọn), BỘ TỨ SIÊU ĐẲNG = Wonder08 - Tabi - subin - TDKeane (đã đối chiếu roster API, tự bấm "Chọn lại" khi còn 4 lựa chọn cũ), CHECK NHIỆM VỤ NHANH GẤP ĐÔI trên MỌI trang (poll 300ms + chờ bảng NV tối đa ~2.8s thay vì chờ cứng 3.8s). v1.9.6: AUTO THEO LƯỢT (còn lượt tự BẬT AUTO - hết lượt TẮT NGAY, thay "tự bật khi vào trang"), fix oauth skht không bấm "Đăng nhập ngay" (quét rộng bỏ dấu + aria-label + iframe + thêm bước ĐỒNG Ý/ủy quyền, thử 4 lần), CHECK NV chỉ tính lần Cập nhật khi bảng NV THẬT SỰ mở + TỰ THỬ LẠI 4 lần khi chưa thấy bảng + nút CHECK NV NGAY (hết cảnh qua trang khác phải F5), SKHT TỰ ĐIỀU PHỐI TUẦN (ưu tiên tuần LỚN NHẤT, tuần hết lượt tự chuyển tuần kế), fix IC26 sau mỗi lần mở thẻ bị kéo xuống cuối trang bấm nhầm (chặn nhảy neo a[href=#], engine cấm đụng khu dự đoán/Bộ Tứ/footer, popup phải là lớp phủ thật). v1.9.7: FIX GỐC oauth skht không bấm "Đăng Nhập Ngay" - đã mổ BUNDLE THẬT auth.garena.com: nút SSO chính là button.primary[type=submit] của form (i18n login_form_button_login = "Đăng Nhập Ngay"), bản cũ thoát khi DOM có BẤT KỂ ô mật khẩu (kể cả ô ẩn/vô hiệu còn sót) nên trạng thái SSO skht bị chặn - giờ chỉ chặn khi ô mật khẩu ĐANG HIỆN (vis); tìm LẠI nút ngay trước khi bấm (chống Vue vẽ lại node), bấm lại tối đa 8 lần cách 6s rồi nhường poll bắt bước ĐỒNG Ý kế tiếp; Hủy chỉ tắt đúng app bị hủy (client_id); form trống quá 15s tự nhắc điền TK/MK. Phím: T, D, H, L. v1.9.8: FIX GỐC oauth auth.garena.com - ĐÃ KIỂM CHỨNG TRANG THẬT (browser thật mở đúng URL client_id=100072) + bundle router/LoginView: /universal/oauth KHÔNG có trạng thái SSO riêng, LUÔN là form TK/MK với nút submit nhãn "Đăng Nhập Ngay"; bệnh "không chạy gì cả - không thông báo" là do FORM TRỐNG (Chrome không autofill tới khi chưa focus ô) + tool im lặng chờ. Giờ: BADGE TRẠNG THÁI luôn hiện góc trái dưới (hết im lặng, có Hủy/Bật lại, Hủy tự hết hạn 5 phút) + TỰ FOCUS ô còn trống để mồi autofill trình duyệt + form đủ TK/MK là TỰ BẤM sau 3s (đang gõ thì hoãn) + bấm lại tối đa 8 lần cách 6s + site báo lỗi thì nghỉ 45s. AUTO THEO LƯỢT loại IC26 (web ic26 không có chức năng này). SKHT: ưu tiên TUẦN LỚN NHẤT ngay từ đầu (probe 1 lần/load, hết lượt mới lùi tuần nhỏ dần). v1.9.9: THÊM TỶ PHÚ 2.0 (typhu.fconline.garena.vn - Monopoly đổ xúc xắc, đã mổ bundle + kiểm chứng DOM thật): tự ĐỔ XÚC XẮC CHỈ BẰNG LƯỢT MIỄN PHÍ (nút "Chơi miễn phí" - KHÔNG BAO GIỜ bấm lượt trả phí 20/190/900/1800 FC/MC), tự đóng popup quà (modal-received-gift/gifts/jackpot nút confetti), THẺ CƠ HỘI (chọn 1/2 gói quà - tự chọn gói đầu + bấm Xác nhận swal, có thể tắt trong panel), check NV hằng ngày (nút nhiệm vụ -> update-daily -> tự đóng bảng), TỰ BẬT CHẾ ĐỘ NHANH của site (nút "Tắt hiệu ứng" - site bỏ hết animation xúc xắc/di chuyển), đọc lượt từ "Số lượt chơi miễn phí", AUTO theo lượt áp dụng bình thường. v1.9.10: IC26 CŨNG AUTO THEO LƯỢT như mọi web (bản cũ loại nhầm): ô "Lượt sút: N" > 0 -> TỰ BẬT AUTO (tự bấm Chơi), về 0 -> TẮT NGAY; hàng cài đặt 'AUTO theo lượt' hiện CẢ trên IC26. auth.garena.com FIX badge "form TRỐNG" báo SAI khi trình duyệt/autofill không cho JS đọc giá trị: nhận ô :-webkit-autofill là CÓ chữ, loại ô ảo visibility:hidden/opacity:0, ưu tiên ô CÓ chữ làm ô TK, thêm nút BẤM NGAY trên badge (bấm đăng nhập luôn, không cần đọc giá trị). IC26: thêm fallback selector danh sách MVP + bảng chọn VĐV phòng site đổi class. v1.9.11: FIX "TỰ XOÁ TÊN TÀI KHOẢN khi đến giờ đăng nhập" trên auth.garena.com - ô autofill mà trình duyệt chặn JS đọc .value thì KHÔNG bắn event sync (Vue đọc rỗng sẽ ghi đè xoá ô nhập ngay lúc đếm ngược xong) + sync() tự hoàn nguyên nếu ô bị xoá oan sau event + form chỉ có giá trị chặn-đọc thì KHÔNG tự bấm mà badge hướng dẫn gõ/dán lại (giữ nút BẤM NGAY). v1.9.12: BỎ lệnh cấm tự bấm của v1.9.11 - thực tế BẤM NGAY chạy tốt trên ô autofill chặn-đọc (v1.9.11 đã bỏ sync ô chặn-đọc nên bấm KHÔNG còn xoá ô nhập) -> form đủ TK/MK là TỰ BẤM sau 3s CẢ KHI trình duyệt chặn đọc giá trị; badge đếm ngược báo rõ trạng thái autofill, site báo lỗi thì nghỉ 45s tự thử lại (muốn chắc ăn: gõ/dán lại TK & MK). v1.9.13: FIX tiếp "TỰ ĐỘNG lỗi, BẤM NGAY mới chạy" - MK autofill mà TK đọc rỗng là TỰ BẤM LUÔN (trình duyệt đổ autofill LUÔN ĐÔI ô TK+MK, không đứng chờ gõ TK), val() nhận thêm pseudo chuẩn :autofill + màu nền đặc trưng Chrome của ô autofill (rgb(232,240,254)), node .field.error ẨN còn sót DOM không còn chặn auto vĩnh viễn. v1.9.14: FIX "TỰ ĐỘNG lỗi - tool tự ẤN VÀO Ô NHẬP tài khoản nên hỏng" - CHẾ ĐỘ CHỈ NHÌN trên auth.garena.com: BỎ HẲN lệnh focus/mồi autofill vào ô input (focus làm vỡ autofill trình duyệt di động), tool CHỈ nhìn + TỰ BẤM nút Đăng nhập: không đọc được giá trị nào (trình duyệt chặn đọc hoàn toàn) vẫn TỰ BẤM sau 6s như BẤM NGAY (site lỗi thì nghỉ 45s, tối đa 8 lần rồi nhường, gõ/dán lại TK & MK là tự chạy tiếp không cần F5); bỏ bắn phím Enter vào ô input (thay bằng tìm lại nút submit / form.requestSubmit). FIX "EPL không dừng khi hết lượt" (sự kiện mới LOVE EPL - TRỔ TÀI BẮN BÓNG, mổ bundle index-ce6427e0): bấm CHƠI khi 0 lượt hiện Swal "Bạn không có lượt mở quà" + STOP_RE nhận thêm biến thể hết lượt/chưa liên kết TK FCO + HOLD 10 phút chặn vòng lặp bật-tắt của cổng AUTO theo lượt khi ô số lượt đọc không được (đọc được lượt > 0 là tự chạy lại ngay). v1.9.15: FIX \"TỰ ĐỘNG lỗi, BẤM NGAY mới chạy\" - GỘP 3 nhánh (3.1)/(3.2)/(3.3) thành MỘT: thấy ô TK + ô MK hiện là TỰ BẤM nút \"Đăng Nhập Ngay\" sau 6s, KHÔNG đọc .value, KHÔNG điều kiện nào cả - giống hệt đường đi của nút BẤM NGAY (vốn chạy tốt). Lý do: val() trả 'autofilled'/'rỗng' tùy trình duyệt, điều kiện cũ rơi nhánh sai nên auto im lặng; browser đã tự fill + site tự xác thực nên tool không cần biết dữ liệu, chỉ cần bấm. v1.9.16: FIX GỐC "TỰ ĐỘNG luôn lỗi, BẤM NGAY luôn ăn" - đã tìm ra 2 đường KHÁC NHAU CƠ HỌC: auto đi doLogin bắn event sync vào ô mà trình duyệt chặn đọc (Vue đọc e.target.value rỗng -> ghi đè state -> site báo lỗi cả 2 ô như ảnh 27/09), còn BẤM NGAY là cú TAP THẬT vừa khiến browser di động COMMIT autofill vào DOM (chữ mới vào thật được state) vừa đi đường bấm thuần không sync. Giờ: (1) CHẠM BẤT KỲ ĐÂU trên trang đăng nhập (trừ ô input/nút/badge/captcha) = BẤM NGAY LẬP TỨC - reset phiên (errPause/gaveUp/tries/countdown/chuỗi retry), findLogin được thì doLogin(force), không thì dựng {TK,MK,nút submit quanh ô MK} rồi doLogin(force) - y hệt đường nút Bấm ngay; (2) sync CHỈ bắn trên ô JS ĐỌC ĐƯỢC chữ thật - hết bắn event vô ích vào ô chặn-đọc; (3) LỖI STALE: site còn hiện .field.error của lần bấm TRƯỚC commit nhưng tool đã đọc lại được TK/MK -> mở lại phiên bấm sau 4s (tối đa 5 lần - chặn lặp khi MK sai thật), hết ngủ chết 45s; (4) chuỗi retry 6s trong doLogin lưu id (retryTimer) để Hủy/Bấm ngay/chạm hủy được; (5) lastPointer (mốc chạm gần nhất) vào các guard "đang gõ" của countdown/poll. v1.9.17: FIX LẠI "TỰ ĐỘNG luôn lỗi, BẤM NGAY luôn ăn" sau khi v1.9.16 chưa ăn - GỠ HẾT 2 ĐƯỜNG BẤM MÙ (nhánh scheduleClick 6s khi val rỗng + nhánh else của gesture bấm force tức thì) vốn bấm vào state Vue còn rỗng -> site báo lỗi cả 2 ô; đồng thời bỏ vướng "tap ô bị guard lastPointer chặn 1.2s". Trigger MỚI = TÍN HIỆU THẬT: listener input/change isTrusted trên ô nhập của form TK/MK (trình duyệt bắn khi bạn chọn tài khoản từ dropdown autofill hoặc gõ tay) -> chờ im lặng 1200ms (browser ghi TK trước MK sau) -> findLogin() đủ TK+MK mới bấm; fallback = tap TRỰC TIẾP vào ô nhập (đủ dữ liệu thì bấm ngay, thiếu thì chờ 350ms kiểm lại, vẫn thiếu thì KHÔNG bấm chỉ báo hướng dẫn chọn autofill/gõ tay). KHÔNG bấm bao giờ khi chưa có dữ liệu thật; BẤM NGAY giữ nguyên là đường đảm bảo. Badge hướng dẫn đúng chỗ (form hiện = chờ tín hiệu ô nhập), thay thông điệp "chạm màn hình" sai lệch. Thêm chẩn đoán console độ dài giá trị (KHÔNG ghi mật khẩu) để đối chiếu lần test sau. v1.9.18: CHẠM LÀ BẤM ĐÚNG NGHĨA sau khi xác nhận 27/09 rằng trình duyệt này KHÔNG cho JS đọc giá trị ô nhập KỂ CẢ SAU KHI user điền (v1.9.17 gate theo findLogin nên tê liệt, badge báo "chưa có dữ liệu" vĩnh viễn) - giờ MỘT đường forceLogin() duy nhất (reset phiên + findLogin()||dựng {TK,MK,nút submit} + doLogin(force)) phục vụ CẢ nút Bấm ngay LẪN trigger mới: CHẠM 1 CÁI BẤT KỲ vào vùng trống (ngoài badge/nút/link/label/div-nút-cursor:pointer/ô nhập) trên trang đăng nhập = bấm submit NGAY LẬP TỨC không đọc gì cả; điền xong im ~1.2s cũng tự bấm (input/change isTrusted + quiet-check, chặn double với tap bằng biến lastTapClick RIÊNG - input event không được ghi vào biến dedupe); tap vào ô nhập KHÔNG trigger (tránh bấm oan khi user chỉ muốn sửa - việc gõ do quiet-check lo); giữ guard captcha/đang-gõ/Hủy + chuỗi retry/errPause/stale-retry của 1.9.16. v1.9.19: CHỐT CƠ CHẾ bằng bằng chứng 27/09 (2 ảnh + xác nhận user trên v1.9.18): đứng yên tool tự bấm vào autofill "ma" (val()='autofilled' - pseudo khớp nhưng .value rỗng, chữ chỉ là lớp vẽ của browser) -> site VẪN báo lỗi cả 2 ô; trong khi BẤM NGAY trên badge (cú TAP THẬT của user) vẫn ăn -> CHÍNH CÚ TAP làm browser đẩy dữ liệu vào ô thật, click từ timer không bao giờ commit được. Vì vậy: (1) tách valReal - 'autofilled' KHÔNG còn được coi là dữ liệu, findLogin() chỉ tính ô có CHỮ THẬT đọc được -> nhánh tự bấm 3s + stale-retry không còn grind vào state ma; (2) quiet-check 1.2s sau khi điền phân 3 nhánh: dữ liệu thật (gõ tay) là tự bấm; autofill ma thì KHÔNG bấm từ timer mà badge "CHẠM 1 CÁI BẤT KỲ vào vùng trống là bấm ngay"; không có gì thì hướng dẫn chọn autofill/gõ tay; (3) tap-anywhere + Bấm ngay giữ nguyên - đó là 2 đường gesture duy nhất có tác dụng đẩy dữ liệu vào ô. v1.9.20: FIX "chạm vùng trống mà tool chịu (không click)" - nguyên nhân: user chạm TRÚNG THÂN BADGE (badge rộng tới 78vw ở đáy trái, thông điệp lại mời "chạm 1 cái" nên user chạm luôn vào đó) trong khi guard cũ im lặng TUYỆT ĐỐI với mọi tap vào badge; phân tích DOM thật auth.garena.com (browser thật) xác nhận vùng trống là form/div cursor:auto, không container nào khớp wildcard "btn" và nút "Tạo tài khoản mới" là button thật nên các guard khác không phải nghi phạm. Giờ: (1) CHẠM LÊN BADGE (trừ nút Hủy/Bấm ngay - để handler riêng của chúng chạy) = BẤM NGAY luôn - badge trở thành nút bấm khổng lồ; (2) tap vào Ô NHẬP khi ĐÃ có dữ liệu thật (gõ tay) cũng được bấm hộ, autofill "ma" thì không bấm (tránh bấm oan khi user chỉ muốn sửa) mà badge nhắc chạm vùng trống/badge + log console lý do bỏ qua từng tap bị loại; (3) thông điệp badge đồng bộ mời chạm cả badge. v1.9.21 NHẬP TỰ ĐỘNG 2.0 (zero-chạm thật sự) - trả lời "nó vẫn cần tôi chạm vào trước nó mới đăng nhập": bản chất Quetta là TAP-THẬT-MỚI-COMMIT, tool không thể tự tạo gesture, nên con đường duy nhất là tool TỰ CẤP dữ liệu thay vì chờ autofill trình duyệt: badge thêm hàng lưu TK/MK (2 ô + LƯU/XÓA, GM_setValue 'fco_al_cred' - lưu máy bạn, không gửi đi đâu, không log giá trị), mỗi lần vào trang đăng nhập tool GÁN TRỰC TIẾP .value + bắn input/change (giá trị script-gán KHÔNG thuộc lớp autofill bị chặn đọc - Vue nhận THẬT) -> findLogin đủ -> tự bấm sau 3s. An toàn: chỉ gán khi cả 2 ô KHÔNG có dữ liệu thật và KHÔNG có autofill ma (có ma = nhường đường tap v1.9.20, nên tắt lưu mật khẩu trình duyệt cho site này); gán lại tối đa 3 lần (Vue re-render xoá trắng); site báo lỗi 2 lần khi cred đã điền = NGỪNG gán + badge "MK CÓ THỂ ĐÃ ĐỔI - XÓA lưu lại" (chặn vòng lặp tự điền sai vô hạn); tôn trọng Hủy/errPause; hàng cred cách ly stopPropagation + 2 lỗ guard đã vá theo QA vòng 6 (tap ô input của badge không bao giờ forceLogin; input/change từ badge bị signal handler bỏ qua - không đè message, không reset phiên). v1.9.22 FIX SKHT "check tuần nào mở tuần nào đóng bị lỗi": SỰ KIỆN SKHT ĐÃ ĐỔI (Đá Thảnh Thơi - Săn Quà Hời) — dải tab giờ gồm "Tuần Đặc Biệt" + "Tuần 2/3/4" và TRẠNG THÁI nằm ngay trên class (_play__bar__item--lock_ = KHÓA, --active_ = đang đứng, không ký hiệu = MỞ). skwScan nhận thêm "Tuần Đặc Biệt" (n=99 - ưu tiên cao nhất, bản cũ bỏ sót tuần này), đọc locked từ class (hết bấm thử từng tuần khoá tốn 4.5s/tuần), skwName() trả tên tuần đầy đủ cho mọi log/status, và log 1 lần/load: "SKHT: các tuần — Tuần Đặc Biệt: MỞ, Tuần 2: MỞ (đang đứng), Tuần 3: KHÓA, Tuần 4: KHÓA". Cascade hết lượt cũng bỏ tuần khoá. v1.9.23: THÊM SITE MỚI BÍ LẮC (bilac.fconline.garena.vn - Quẫy Bi Lắc săn dàn sao, game pachinko CSS-module riêng _spin-play-type_/_btn-mission_): CHỈ tự quay nút "Chơi miễn phí" (_btn-free_) - các nút TRẢ PHÍ _btn-1_(20FC)/_btn-10_(190FC)/_btn-50_(900FC) TUYỆT ĐỐI không nằm trong danh sách bấm; đọc lượt từ ô "Số lượt chơi miễn phí: N" (_spin-payment-type_); nút nhiệm vụ a[class*=btn-mission] mở bảng NV modal (missionBoardScope xử lý như VQTG/TYPHU); KHÔNG tự claim (chưa rõ nút claim riêng); SITE_NAME = BÍ LẮC. v1.9.24: (1) credFill GÁN ĐÈ lên autofill "ma" - hết bỏ qua (v1.9.21 skip ghost khiến máy có autofill vẫn phải chạm); giá trị script-gán Vue nhận thật, chỉ không đè khi user đang gõ tay (valReal khác rỗng); (2) CVVN (Cú Sút Chiến Thắng) TỰ CHỌN KHUNG THÀNH: cvfTick 3s đọc 2 khung (_section1__frame_ - Lửa Trẻ/Lửa Thép, "Lượt tích luỹ: N"), khung đang CHỌN vượt 52 lượt → TỰ bấm CHỌN khung còn lại; CẢ HAI khung đủ >= 52 → luôn chọn KHUNG LỬA TRẺ; chạy độc lập AUTO, tôn trọng bảng NV/popup đang mở. v1.9.25 NHẬP GIẢ TỰ NHIÊN - FIX GỐC "tool vẫn cần click mới đăng nhập": (0) FIX TDZ NGHIÊM TRỌNG v1.9.21-24: khối credFill dùng pwVis TRƯỚC khai báo const -> poll nổ ReferenceError mỗi tick -> credFill + nhánh tự bấm toàn DEAD CODE (bản cũ thực ra CHƯA BAO GIỜ tự điền được!); (1) credFill v2 = NHẬP GIẢ TỰ NHIÊN: focus ô -> selectAll -> execCommand('insertText') - browser tự chèn như gõ thật (event isTrusted, .value thật, Vue nhận) - ĐÃ KIỂM CHỨNG trang auth thật (cả ô text lẫn ô mật khẩu); fallback gán .value; (2) fcoFilling + sameAsCred: guard chống trả-độ bỏ qua event isTrusted do tool tạo và chỉ hủy khi giá trị ô KHÁC cred; (3) giữ nguyên: không đè user gõ tay, gán lại tối đa 3 lần, MK sai 2 lần ngừng, hết 3 lần -> mời tap. v1.9.26 HARDENING credFill: 3 cách ghi THEO THỨ TỰ có ĐỌC LẠI sau mỗi cách — (a) execCommand('insertText') trên ô focus (event isTrusted như gõ thật), (b) native setter HTMLInputElement.prototype.value (vượt value-tracker framework) + bắn input/change/keyup, (c) gán .value trực tiếp — cách nào đọc lại khớp cred thì dùng, cả 3 fail mới credBlocked + chuyển hẳn đường chạm-1-cái (hết retry vô ích). Console log tên cách + độ dài giá trị (không ghi MK) để chẩn đoán trên Quetta. v1.9.28 FIX 2 lỗi test thật trên SKHT (Đá Thảnh Thơi): (1) "đổi tuần xong quay 2 lần rồi quay về tuần trước" — advisor vòng 14 chốt site TỰ RESET tab về tuần mặc định sau quay/popup mà skwTick chỉ hành động khi zero||stopFlag; kèm SKW.probed không bao giờ đặt sau cascade (probe hop-scotch bấm nhầm tuần cũ) + zero stale mark full oan. Giờ: SKW.probed=true khi cascade thành công; ZERO-CONFIRM chờ ~2.4s trước khi mark full (display lag); RE-ASSERT — act là tuần đã full mà còn ứng viên là TỰ BẤM LẠI tuần còn lượt (cooldown 5s, tối đa 3 lần/load rồi dừng nhường user); (2) "hết lượt cuối không bấm Xác nhận" — zero-gate stopAuto bắn TRƯỚC khi site kịp hiện popup xác nhận cuối mà toàn bộ handler popup nằm sau if(!S.autoOn) return; -> thêm POPUP-CLEANER chạy vô điều kiện khi AUTO tắt (CHỈ popup text hết-lượt/giới-hạn-lượt, bấm confirm tối đa 5 lần) + STOP_RE/skht-stopFlag/noTurnHold thêm "giới hạn lượt|đạt giới hạn". Kèm chẩn đoán v1.9.27: cvfTick/skwTick tự log trạng thái khung/tuần/lượt vào LỊCH SỬ (đủ để chốt nguyên nhân nếu vẫn lỗi). v1.9.29 FIX THEO DÒ LỖI 2 AUDIT ĐỘC LẬP (advisor + QA audit song song, hợp nhất 1 BLOCKER + 2 MAJOR + 12 MINOR): (1) BLOCKER deadlock SKHT: return "phase=switch" trong doTick CHẶN TOÀN BỘ handler popup/bảng NV khi popup hiện trong cửa sổ chuyển tuần (skwTick guard popup -> không bao giờ kiểm deadline -> phase treo vĩnh viễn -> popup "hết lượt" không ai bấm) - giờ chỉ chặn khi deadline CÒN HẠN; (2) cascade ZERO thêm gate S.autoOn (AUTO tắt mà vẫn bấm tab tuần = bấm oan + phá cleaner); (3) mark-full theo timeout có BẰNG CHỨNG (trD đọc được lượt > 0 thì không loại) + delete full[act] khi đọc được lượt > 0 (chống loại vĩnh viễn); (4) popup-cleaner: dời lên TRƯỚC nhánh SKHT (thật sự vô điều kiện khi AUTO tắt), bỏ gate host (hết lỗ hổng trên epl/cvvn/bilac), dùng STOP_RE (hết bỏ sót "không đủ lượt/hết lượt mở quà"), counter chỉ tăng khi THẤY nút + reset khi popup mất (hết cháy quota 5 lần rồi im); (5) 2 catch nuốt lỗi skwTick/cvfTick thêm console.error (lần sau không mù). v1.9.30 FIX THEO AUDIT VÒNG 16 (QA trace interaction giữa các vá - phát hiện BLOCKER MỚI): (1) BLOCKER-B1: vá BUG2 của v1.9.29 (skwTick if(!S.autoOn) return) chặn nhầm trạng thái 'AUTO bị cổng tự-tắt khi hết lượt' -> zero-confirm không bao giờ hoàn tất + hold gia hạn mỗi tick -> TỰ CHUYỂN TUẦN SKHT CHẾT TOÀN PHẦN (regression so v1.9.28); fix: gate stopAuto cho SKHT MIỄN (cascade tự lo: chuyển tuần -> lượt>0 xóa hold; tuần hết thật -> stopAuto của skwTick), hết luôn log spam stop/start mỗi đổi tuần; (2) checkbox 'Nén timer JS' hết chết (S.compress giờ được đọc trong squeeze); (3) el.click() trong fireClick bọc try/catch (throw từng làm đứt chuỗi mcStep -> MC.running kẹt chặn vĩnh viễn skwTick/cvfTick/bảng NV); (4) nút CHECK NV NGAY reset luôn MC.retries (hết mất chuỗi retry 45s sau 4 lần); (5) gaveUp recover trần 3 chu kỳ (chống lặp 8 bấm->hồi phục vô hạn kích captcha); (6) addHistory dedupe 3s; (7) comment trD trung thực (dead-code mỏng - cơ chế chống loại oan thật là delete full ở đầu skwTick). v1.9.31: (1) THÊM 2 WEB MỚI — FCPRO (fcpro.fconline.garena.vn, 'FC PRO CHAMPIONS CUP 2026', engine _san__ giống IC26: nút kick-off `button[class*=_san__actions__play]`, ô 'Lượt sút: N', 'Cập nhật nhiệm vụ' trong div update, LỌC vùng cấm dự đoán như IC26, KHÔNG làm mục dự đoán) + SIÊU XOAY (sieuxoay.fconline.garena.vn, game quay: nút nhiệm vụ img btn-mission như TYPHU; nút quay `a[class*=_spin-play__btn]` — AN TOÀN TIỀN: CHỈ bấm khi lượt miễn phí >0 VÀ nút KHÔNG hiển thị giá <số>FC/MC, không xác định được thì CHỜ, KHÔNG bao giờ bấm nút 20/190/900/1800 FC; đọc lượt từ 'Lượt miễn phí đang có: N' bằng regex /đang có/). (2) FIX SKHT 'chuyển tuần rồi quay về tuần trước': thay curHint (stale) bằng cur=act tươi cho mọi quyết định mark/xoá full; và switch-success CHỈ nhận khi act===target (bản cũ nhận nhầm khi số lượt vẫn là của tuần CŨ đang có lượt -> phase=idle sớm -> quay về tuần cũ = ping-pong). v1.9.32: BẬT DỰ ĐOÁN cho FCPRO ("Trổ tài dự đoán" dùng cùng engine DOM IC26 đã kiểm chứng browser thật — cùng _predict_/_tabs_wiois_/_match__btn/_dreamTeam__btn): FEAT fcpro = {pred, ic26} (KHÔNG dream) -> engine icPredTick chạy dự đoán trận + dự đoán phụ; BỘ TỨ bị gate HAS_DREAM nên bị bỏ qua (nút Bộ Tứ ẩn, icStartDream return). Bảng pick IC_EXPERT là đội IC26: cặp FCPRO không khớp -> icFindMatch null -> tự chọn theo tỷ lệ ủng hộ hiển thị trong form (expertPick/EXPERT_POWER chỉ dành cho engine CVVN); ứng viên dự đoán phụ khác tên -> bỏ qua category nên AUTO không kẹt. v1.9.33 FIX 5 BUG THẬT (test live 2 site mới + audit tĩnh; bác bỏ false positive): (1) MAJOR fillOne: khi điều kiện thành công đến từ ĐỌC-LẠI giá trị (không phải execCommand trả true) thì code return luôn KHÔNG bắn input/change -> Vue state rỗng -> bấm submit lỗi 2 ô; giờ LUÔN bắn event trước khi return. (2) BLOCKER mcStep KHÔNG có try/catch: helper throw làm MC.running kẹt true VĨNH VIỄN -> chặn cascade tuần SKHT + cvfTick + bảng NV tới khi F5; giờ bọc try/catch, throw -> giải phóng MC.running. (3) MAJOR chuỗi tự-thử-lại 45s gọi missionCheckStart(true) reset MC.retries=0 -> gate (MC.retries<4) không bao giờ chặn -> retry vô hạn khi trang không hiện bảng NV; giờ thêm keepRetries. (4) MAJOR autoSeq khi bắt đầu Bộ Tứ từ nhánh side-xong thiếu gán =2 -> icDreamTick không advance -> lặp chu kỳ side/dream; giờ gán =2 (khớp nhánh khác). (5) MINOR OFFLIMIT_RE thêm bare 'prediction'. v1.9.34: (1) SKHT tu NHAN QUA tuan truoc khi chuyen tuan (quet nut claim con sang, bam + cho popup dong, toi da 3 lan); (2) AUTH zero-cham that: fill lac quan (read-back Quetta noi doi) + tu bam truc tiep form sau 3s khong cho findLogin + fcoFilling 1.5s + guard tra-do bo qua khi khong doc duoc; (3) FCPRO on dinh: isDisabled nhan loading/spinning, confirm popup throttle + Esc du phong, fallback nut Choi qua khoi update, nut disabled = dang chay khong tinh do. v1.9.35: AUTH-DIAG - badge GIU message trang thai (het ghi de moi 400ms) + TU NHAN TK/MK go tren badge ma quen bam LUU + hien chan doan [cred co/khong dien X/3] tren badge + loi fill thoang qua (Vue ve lai node) thi retry, chi khoa sau 2 loi lien tiep. v1.9.36: AUTH-PARTIAL - sua guard return-som khi chi 1 o doc duoc (benh that tu anh user: TK that + MK ma -> MK mai trong, tool dung im); dien theo tung truong thieu (bo qua o da dung CRED); chua co CRED thi badge bao thang 'nhap vao badge roi bam LUU'. v1.9.37: (1) FCPRO-DREAM - bat BO TU SIEU DANG cho fcpro (truoc day gate vi roster khac IC26): danh sach 4 VDV rieng trong Cai dat, chua dat thi tool tu mo bang QUET TEN ghi vao log de copy; (2) SESSION-DEAD - gap popup 'THONG BAO / An error occurred: Unauthorized' (het phien) o BAT KY web nao thi tu reload ngay de dang nhap lai (reload -> auth tu dang nhap -> quay lai trang), ke ca khi engine du doan dang chay. v1.9.38: ANIM-ALL - cat MOI animation ke ca JS/Web-Animations (kep duration element.animate() ve 1ms + quet finish() moi animation 4 lan/giay + tu vao lai cssKill) - FCPRO het 'khong cat animations', an ra qua tuc thi; SESSION-DEAD v2 - watchdog TOAN CUC doc lap AUTO bat popup 'An error occurred: Unauthorized' (het phien) o MOI web -> tu reload ngay (bam XAC NHAN truoc, dem rieng 4 lan/10 phut). v1.9.40: SESSION-DEAD v3 (reload sau ~0.5s, quet 400ms, tran 6 lan/10 phut, nhan them thong bao loi phien KHAC ngoai 'An error occurred: Unauthorized' nhung VAN TUYET DOI bo qua cau loi chung 'Da xay ra loi/vui long thu lai sau' va bao tri/502/503). v1.9.41: POPUP GATE TOAN CUC (user 22/10: "o moi su kien gap popup la tool phai tu tat") - thay popup/THONG BAO (ke ca toast, Swal, React Modal, role=dialog/alert, modal-dialog...) -> AUTO TU TAT ngay va KHONG bam gi trong popup; dong popup/thong bao -> TU BAT LAI AUTO ngay (~0.6s) mien con luot, chi dung han khi het luot; kem co che chong lap (cung 1 popup chi 1 log, popup con mo ma co cong bat lai thi tat im lang); mien tru UI cua tool, tooltip/menu, bang NHIEM VU do tool tu mo, container toast rong va vung aria-live tinh (tranh tat AUTO vinh vien); SESSION-DEAD (Unauthorized) van duoc deadWatch reload ~0.5s doc lap AUTO; CHECK NV tam hoan khi co popup. v1.9.42 FIX 3 NHOM LOI USER BAO (mo bundle TCSS that): (A) POPUP KET - popup ket qua qua/jackpot KHONG co nut X trong bundle nen cong popup v1.9.41 bat chung -> AUTO tat + tcssTick bi chan o guard PG.blocked -> popup treo VINH VIEN; gio 3 modal do duoc cong BO QUA va tcssTick dong bang click overlay + ESC luan phien (them modal-jackpot, nut .confetti cua site goi nham reward() nen tu no khong dong duoc); (B) KHONG NHAN NHIEM VU - TCSS CO nut a.btn-mission goi thang POST /api/user/update-daily (check + nhan luot trong 1 lan) roi mo modal-mission, y het TYPHU; ban cu TAT HAN chu trinh (UPDATE_SEL rong + 2 hard-return) nen chi quay khong bao gio nhan luot; gio bat lai (updMax=1, CLAIM_SEL van rong = khong tieu qua); (C) CAT ANIMATION CHUA 100% - TCSS bundle anime.js v4 nam trong MODULE (chi lo window.AnimeJS=[{engine}]) nen animSpeedLibs cu khong cham toi; gio doc thang window.AnimeJS[].engine.speed=20 (engine rAF nhan speed vao delta cua MOI animation) + ep animation-play-state:running (animation bi pause thi 0.001s cung khong chay); (D) nut "Choi mien phi" uu tien loai 1 luot (spin1.png) thay vi nut x10/x50/x100 dot sach luot; (E) doTick tren TCSS LUON return - khong roi xuong engine chung co popup-cleaner bam mu vao nut FC/MC. v1.9.43 DOI CHINH SACH POPUP (user 24/10: "luon giu auto mac ke moi thong bao - neu con luot thi tu tat popup roi quay cho het luot"): BO hoan toan viec gap popup la TAT AUTO; thay bang TU DONG DONG popup (nut X/Dong -> click overlay -> ESC, moi nut 1 lan, throttle 450ms) va GIU NGUYEN AUTO de tick sau quay tiep; chi dung han khi popup bao HET LUOT (STOP_RE) hoac phien chet (Unauthorized -> deadWatch reload); SKHT mien luat het-luot vi dac thu giu tuan; TCSS mien tru them 3 modal PHAI CHON TAY (.modal-select qua tich luy, .popup-select, .modal-spin-wheel vong quay Ve) de gate khong ESC mat luot chon; startAuto khong con tu choi khi dang co popup; co pgPaused cu tu dong khoi phuc AUTO khi reload. v1.9.44 THEM WEB QBV (qbv.fconline.garena.vn - "SU KIEN DONG HANH BINH CHON CAU THU XUAT SAC NHAT", 20-28/10): mo bundle that (index-BkPQRROj.js + Home-CkFOgbvD.js), su kien KHONG co FC/MC/Ve (quet sach 5 bundle) nen khong co duong tieu tien that; TU DONG QUAY nut "choi 1 lan" (data-action=play-once) - KHONG dung "choi 4 lan" vi dot 4 luot/lan; doc luot tu [class*=section1__turns-value] ("LUOT CHOI CON"); chan double-submit khi co [class*=section1__action--busy]; nut "cap nhat nhiem vu" (data-action=update-mission) vao chu trinh CHECK NV; AN TOAN: chi tu dong xu ly popup KET QUA (.result-reward/.spin-reward) + toast, MOI popup xac nhan khac (binh chon tieu PHIEU / doi qua tieu DIEM) deu KHONG tu bam va van phai tuong tac tay - CLAIM_SEL rong; TCSS FIX "khong xem duoc tool da mo ra the gi": TCSS return som o doTick nen addHistory cua engine chung khong bao gio chay -> gio ghi LICH SU ngay khi popup ket qua hien (anh + text, moi popup 1 lan qua recvLoggedEl). v1.9.45 QBV BINH CHON (user 24/10: "ko co binh chon cau thu xuat sac nhat a"): mo lai bundle Home-CkFOgbvD.js va lam DU luong binh chon that - tu lap o trong [data-testid=pick-slot] -> modal .modal-players -> tick N the [data-testid=player-card] (N doc tu nut "Xac nhan (h/g)" cua site: top10=10, top3=3, moi hang muc phu=1; site khoa trung bang player-card--disabled nen luon KHAC NHAU) -> [data-testid=players-confirm] -> nut xac nhan CUA HANG MUC (top10/top3/side-confirm-btn, bo qua nut da ghi "da xac nhan"/"dang cham"/"da hoan phieu" va hang muc dang "Thieu N phieu") -> Swal -> CHI bam dung nut "Xac nhan binh chon" khi cau Swal khop "Dung N phieu de binh chon" (Swal doi qua tieu DIEM KHONG khop -> nhuong user). qbvVoteTick chay TRUOC cong popup de gate khong dong ngang modal/Swal giua luong chon. MAC DINH TAT (checkbox "QBV: tu binh chon") vi PHIEU khong mua duoc va binh chon KHONG sua lai duoc.
+// @match        https://xmas.fconline.garena.vn/*
+// @match        https://thangcap.fconline.garena.vn/*
 // @match        https://toty.fconline.garena.vn/*
 // @match        https://dcss.fconline.garena.vn/*
 // @match        https://legends.fconline.garena.vn/*
@@ -72,8 +74,10 @@
   const HOST = location.hostname;
   const SCRIPT_VER = (typeof GM_info !== 'undefined' && GM_info && GM_info.script && GM_info.script.version)
     ? String(GM_info.script.version)
-    : '1.0.9';
+    : '1.1.0';
   const IS_NCSS_TPL = (HOST === 'ncss.fconline.garena.vn' || HOST === 'dcss.fconline.garena.vn');
+  const IS_TCSS_TPL = (HOST === 'tcss.fconline.garena.vn' || HOST === 'thangcap.fconline.garena.vn');
+  const TCSS_TAG = (HOST === 'thangcap.fconline.garena.vn') ? 'THĂNG CẤP' : 'TCSS';
   // v1.9.4: MỌI dữ liệu cài đặt/UI/lịch sử lưu RIÊNG THEO TỪNG TRANG (key::<host>)
   // -> cùng 1 loại UI nhưng mỗi web lưu/hiện khác nhau (skht đổi cài đặt không ảnh hưởng epl...)
   const HK = (k) => k + '::' + String(HOST || '').toLowerCase().trim();
@@ -1869,7 +1873,7 @@
       (function walkT(o, d) {
         if (!o || typeof o !== 'object' || d > 4 || rem !== null) return;
         // 1) Trường số lượt còn lại trực tiếp (remainingSpins, freeSpins, remainTurn, availableSpins, spinRemain, turnsLeft...)
-        for (const k of ['remainingSpins', 'remainSpins', 'freeSpins', 'remainTurn', 'remainingTurns', 'availableSpins', 'spinRemain', 'turnsLeft', 'freeTurn', 'playTurns']) {
+        for (const k of ['remainingSpins', 'remainSpins', 'freeSpins', 'free_spin', 'remainTurn', 'remainingTurns', 'availableSpins', 'spinRemain', 'turnsLeft', 'freeTurn', 'playTurns']) {
           if (typeof o[k] === 'number' && o[k] >= 0) { rem = o[k]; return; }
         }
         // 2) Cặp totalSpins - spentSpins / totalTurns - usedTurns (cấu trúc chuẩn Garena EPL/IC26/SKHT/QBV/TOTY)
@@ -2612,7 +2616,11 @@
     // v2.1.9 DCSS (Đường Chuyền Siêu Sao): dùng cùng khung NCSS — CHỈ bấm "chơi miễn phí" (_section1__free-play-btn) + đặc biệt miễn phí; khóa 100% FC/MC
     'dcss.fconline.garena.vn': ['[class*="_section1__free-play-btn"]', '[class*="_section1__play-once-btn"]'],
     // v1.0.4 TOTY (27 Team of the Year, 15/12/2026–22/01/2027): 100% miễn phí — CHỈ dùng nút "quay 1 lần" (:first-child trong lucky-wheel__spin-actions)
-    'toty.fconline.garena.vn': ['[class*="lucky-wheel__spin-actions"] button:first-child']
+    'toty.fconline.garena.vn': ['[class*="lucky-wheel__spin-actions"] button:first-child'],
+    // v1.1.0 XMAS FEST 2026 (xmas.fconline.garena.vn, 22/12/2026–05/01/2027): CHỈ nút "CHƠI 1 LẦN" (lucky-globe__play-one-btn)
+    'xmas.fconline.garena.vn': ['button[class*="lucky-globe__play-one-btn"]', '[class*="lucky-globe__play-one-btn"]'],
+    // v1.1.0 THĂNG CẤP ĐỈNH CAO (thangcap.fconline.garena.vn, 24/12/2026–02/01/2027): tcssFreeBtn() lọc CHÍNH XÁC span[class*="free"] "Chơi miễn phí", khóa 100% FC/MC
+    'thangcap.fconline.garena.vn': ['[class*="spin-play"] a[class*="spin-play__btn"]']
   };
   const UPDATE_SEL = {
     'skht.fconline.garena.vn': ['a[class*="btn-update"]'],
@@ -2661,7 +2669,11 @@
     // v2.1.9 DCSS (Đường Chuyền Siêu Sao): nút "nhận nhiệm vụ" (_section1__free-mission-btn) nhận & cập nhật lượt thắng 1 trận XH mỗi ngày
     'dcss.fconline.garena.vn': ['[class*="_section1__free-mission-btn"]', '[class*="free-mission-btn"]'],
     // v1.0.4 TOTY (27 Team of the Year): nút "cập nhật nhiệm vụ" gọi thẳng POST /api/app/user/update-mission
-    'toty.fconline.garena.vn': ['button[class*="lucky-wheel__mission-update-btn"]']
+    'toty.fconline.garena.vn': ['button[class*="lucky-wheel__mission-update-btn"]'],
+    // v1.1.0 XMAS FEST 2026: nút "CẬP NHẬT NHIỆM VỤ" gọi POST /user/update-mission rồi mở modal-mission-update
+    'xmas.fconline.garena.vn': ['button[class*="lucky-globe__mission-btn"]', '[class*="lucky-globe__mission-btn"]'],
+    // v1.1.0 THĂNG CẤP ĐỈNH CAO: nút img btn-mission gọi POST /api/user/update-daily (nhận & cập nhật lượt miễn phí) rồi mở .modal-mission
+    'thangcap.fconline.garena.vn': ['img[src*="btn-mission"]']
   };
   // Nút NHẬN thưởng/lượt nhiệm vụ (chỉ bấm khi state = claimable, tránh nút locked/claimed)
   const CLAIM_SEL = {
@@ -2703,7 +2715,11 @@
     // v2.1.9 DCSS: quà tích lũy & quay số may mắn do ncssAuxTick xử lý an toàn riêng (khóa FC/MC & chọn cầu thủ)
     'dcss.fconline.garena.vn': [],
     // v1.0.4 TOTY 2027: quà tích lũy 4–112 lượt tự cộng khi quay; Shop điểm / Bình chọn / Đối đầu chuyên gia giữ hoàn toàn thủ công
-    'toty.fconline.garena.vn': []
+    'toty.fconline.garena.vn': [],
+    // v1.1.0 XMAS FEST 2026: điểm danh & mốc lượt tự cộng khi cập nhật NV / quay; Shop BP & Voucher giữ hoàn toàn thủ công
+    'xmas.fconline.garena.vn': [],
+    // v1.1.0 THĂNG CẤP ĐỈNH CAO: khóa tuyệt đối FC/MC, vòng quay Vé & mốc chọn quà tích lũy
+    'thangcap.fconline.garena.vn': []
   };
   // ĐỌC SỐ LƯỢT hiển thị trên trang (để chỉ quay khi còn lượt)
   const TURN_SEL = {
@@ -2799,6 +2815,16 @@
     'toty.fconline.garena.vn': {
       sel: '[class*="lucky-wheel__spin-count"]',
       re: /([\d.,]+)/
+    },
+    // v1.1.0 XMAS FEST 2026: "LƯỢT CHƠI CÒN LẠI: N" -> [class*="lucky-globe__turns-left"]
+    'xmas.fconline.garena.vn': {
+      sel: '[class*="lucky-globe__turns-left"]',
+      re: /lượt\s*chơi\s*còn\s*lại\s*:?\s*([\d.,]+)/i
+    },
+    // v1.1.0 THĂNG CẤP ĐỈNH CAO: "Lượt miễn phí đang có: N" (.mission-free-spin)
+    'thangcap.fconline.garena.vn': {
+      sel: '.mission-free-spin, [class*="spin-actions__free-spin"]',
+      re: /(?:đang\s*có|lượt\s*miễn\s*phí|số\s*lượt)[^0-9]{0,24}([\d.,]+)/i
     }
   };
 
@@ -2816,6 +2842,8 @@
   const STOP_RE = /(hết lượt|không có lượt|không đủ lượt|cần ít nhất\s*\d+\s*lượt|hết số lượt|hết lượt chơi|hết lượt quay|hết lượt bắn bóng|hết lượt mở quà|hết lượt mở thẻ|giới hạn lượt|đạt giới hạn|cần phải tấn công|sự kiện chưa bắt đầu|vòng quay chưa mở|chưa đến thời gian nhận quà|thời gian làm nhiệm vụ đã kết thúc|sự kiện đã kết thúc|đang trao điểm|không đủ fc|chưa đăng nhập|vui lòng liên kết tài khoản|cần liên kết tài khoản garena với fc online|đã liên kết với 1 tài khoản khác|đã được liên kết với tài khoản khác|người chơi không hoạt động|không tìm thấy user|không tìm thấy tài khoản|chưa tạo (?:đội|hlv|nhân vật)|chưa có nhân vật|chưa đăng nhập vào game|đã nhận hết quà|nhận hết quà|quay lại vào ngày mai|hết quà)/i;
 
   const SITE_NAME = {
+    'xmas.fconline.garena.vn': 'XMAS - Xmas Fest 2026',
+    'thangcap.fconline.garena.vn': 'THANGCAP - Thăng Cấp Đỉnh Cao',
     'toty.fconline.garena.vn': 'TOTY - 27 Team of the Year',
     'skht.fconline.garena.vn': 'SKHT - Đá Thảnh ThƠi',
     'cvvn.fconline.garena.vn': 'CVVN - Cổ Vũ Việt Nam',
@@ -3484,7 +3512,7 @@
     if (!el) return true;
     if (el.disabled === true) return true;
     if (el.getAttribute && el.getAttribute('aria-disabled') === 'true') return true;
-    if (/(--)?disabled|is-disabled|btn-disable|btn--lock|loading|spinning|spining/i.test(classOf(el))) return true; // v1.9.34: + loading/spinning (FCPRO bong dang bay)
+    if (/(--)?disabled|\bdisable\b|is-disabled|btn-disable|btn--lock|loading|spinning|spining/i.test(classOf(el))) return true; // v1.1.0: + \bdisable\b (thangcap mid-spin) + loading/spinning
     return false;
   }
   // v1.9.6: VÙNG CẤM bấm của engine mở thẻ - khu DỰ ĐOÁN / BỘ TỨ SIÊU ĐẲNG / chân trang...
@@ -3782,10 +3810,16 @@
     if (HOST === 'qbv.fconline.garena.vn' && /phiếu|điểm/i.test(t)) return false;
     if (HOST === 'legends.fconline.garena.vn' && /lựa chọn huyền thoại|ủng hộ legend|không thể đổi legend|chọn 1 thẻ|chọn 1 cầu thủ|xác nhận thông tin|mã qr|đổi quà/i.test(t)) return false;
     if (HOST === 'bilac.fconline.garena.vn' && /lịch sử/i.test(t) && !/chúc mừng|bạn đã nhận được/i.test(t)) return false;
-    if (HOST === 'tcss.fconline.garena.vn' && el) {
+    if (IS_TCSS_TPL && el) {
       try {
         if ((el.matches && el.matches(PG_TCSS_RESULT_SEL)) || (el.closest && el.closest(PG_TCSS_RESULT_SEL))) return false;
       } catch (eSD1) {}
+    }
+    if (HOST === 'xmas.fconline.garena.vn') {
+      if (/mua\s*gói|dùng\s*ngay|phiếu\s*giảm\s*giá|holiday\s*shop|tiêu\s*bp/i.test(t)) return false;
+      try {
+        if (el && ((el.matches && el.matches('[class*="modal-confirm-buy"], [class*="modal-buy-pack"], [class*="modal-voucher-received"]')) || (el.querySelector && el.querySelector('[class*="modal-confirm-buy"], [class*="modal-buy-pack"], [class*="modal-voucher-received"]')))) return false;
+      } catch (eSDX) {}
     }
     return STOP_RE.test(t) || PG_SAFE_DISMISS_RE.test(t);
   }
@@ -3796,7 +3830,7 @@
   // Hàm isSafeRewardPopup() CHỈ chấp nhận popup thông báo nhận thưởng thuần (KHÔNG có nút Hủy/Cancel,
   // KHÔNG khớp bất kỳ từ khóa tiêu FC/MC / đổi quà / bình chọn / chọn gói / chọn Huyền Thoại / mã QR nào).
   const PG_REWARD_POPUP_RE = /(?:chúc mừng|bạn đã nhận được|phần thưởng|quà đã nhận|nhận thành công|bingo!)/i;
-  const PG_REWARD_DOM_SEL = '.result-reward, .result-rewards, .popup-rewards, .spin-reward, .modal-reward, .modal-received-gift, .modal-received-gifts, .modal-jackpot';
+  const PG_REWARD_DOM_SEL = '.result-reward, .result-rewards, .popup-rewards, .spin-reward, .modal-reward, .modal-received-gift, .modal-received-gifts, .modal-jackpot, [class*="modal-single-gift"], [class*="modal-received-gifts"]';
   const PG_CANCEL_BTN_RE = /^(hủy|huỷ|cancel|không|quay lại|từ chối|đóng lại)$/i;
   function hasVisibleCancelBtn(el) {
     if (!el || !el.querySelectorAll) return false;
@@ -3818,7 +3852,13 @@
     if (!t) return false;
     if (typeof isDeadSessionText === 'function' && isDeadSessionText(t)) return false;
     if (PG_DANGER_CONFIRM_RE.test(t)) return false;
-    if (HOST === 'tcss.fconline.garena.vn') return false;
+    if (IS_TCSS_TPL) return false;
+    if (HOST === 'xmas.fconline.garena.vn') {
+      if (/mua\s*gói|dùng\s*ngay|phiếu\s*giảm\s*giá|để\s*sau/i.test(t)) return false;
+      try {
+        if (el && ((el.matches && el.matches('[class*="modal-confirm-buy"], [class*="modal-buy-pack"], [class*="modal-voucher-received"]')) || (el.querySelector && el.querySelector('[class*="modal-confirm-buy"], [class*="modal-buy-pack"], [class*="modal-voucher-received"]')))) return false;
+      } catch (eRX) {}
+    }
     if (HOST === 'legends.fconline.garena.vn' && /lựa chọn huyền thoại|ủng hộ legend|không thể đổi legend|chọn 1 thẻ|chọn 1 cầu thủ|xác nhận thông tin|mã qr|đổi quà/i.test(t)) return false;
     if (HOST === 'bilac.fconline.garena.vn' && /lịch sử/i.test(t) && !/chúc mừng|bạn đã nhận được/i.test(t)) return false;
     if (HOST === 'typhu.fconline.garena.vn') {
@@ -4009,8 +4049,8 @@
     if (!pgVisibleOverlay(el)) return false;
     if (pgOwn(el)) return false;
     if (pgIsMission(el) || pgIsPredictModal(el)) return false;
-    // v1.9.42/v2.2.1 TCSS/NCSS/DCSS: popup kết quả không có nút đóng -> để tcssTick/ncssTick xử lý (xem PG_TCSS_RESULT_SEL).
-    if (HOST === 'tcss.fconline.garena.vn' || IS_NCSS_TPL) {
+    // v1.9.42/v2.2.1/v1.1.0 TCSS/THANGCAP/NCSS/DCSS: popup kết quả không có nút đóng -> để tcssTick/ncssTick xử lý (xem PG_TCSS_RESULT_SEL).
+    if (IS_TCSS_TPL || IS_NCSS_TPL) {
       try { if (el.closest && el.closest(PG_TCSS_RESULT_SEL)) return false; } catch (ePGc1) {}
       try { if (el.querySelector && el.querySelector(PG_TCSS_RESULT_SEL)) return false; } catch (ePGc2) {}
     }
@@ -4378,7 +4418,7 @@
     if (HOST === 'typhu.fconline.garena.vn') return S.typhuPaid === true;
     if (HOST === 'bilac.fconline.garena.vn') return S.bilacPaid === true;
     if (HOST === 'sieuxoay.fconline.garena.vn') return S.sieuxoayPaid === true;
-    if (HOST === 'tcss.fconline.garena.vn') return S.tcssPaid === true;
+    if (IS_TCSS_TPL) return S.tcssPaid === true;
     if (IS_NCSS_TPL) return S.ncssPaid === true;
     return false;
   }
@@ -4394,8 +4434,14 @@
 
 // Tìm nút MỞ THẺ chính của trang
   function findPlay() {
-    // v1.9.39 TCSS: CHỈ trả nút "Chơi miễn phí" - KHÔNG BAO GIỜ FC/MC
-    if (HOST === 'tcss.fconline.garena.vn') return tcssFreeBtn();
+    // v1.9.39/v1.1.0 TCSS & THĂNG CẤP: CHỈ trả nút "Chơi miễn phí" - KHÔNG BAO GIỜ FC/MC
+    if (IS_TCSS_TPL) return tcssFreeBtn();
+    // v1.1.0 XMAS FEST 2026: CHỈ bấm nút "CHƠI 1 LẦN" (lucky-globe__play-one-btn), chờ khi đang lắc quả cầu / gọi API
+    if (HOST === 'xmas.fconline.garena.vn') {
+      if (document.querySelector('[class*="lucky-globe__globe-body--shaking"], [class*="lucky-globe__inner-light--glowing"]')) return null;
+      const b = document.querySelector('button[class*="lucky-globe__play-one-btn"], [class*="lucky-globe__play-one-btn"]');
+      return (b && visible(b) && !isDisabled(b)) ? b : null;
+    }
     // v1.9.46 NCSS / v2.1.9 DCSS: ưu tiên Lượt miễn phí -> Lượt chơi đặc biệt -> Lượt trả phí (chỉ khi user tự bật S.ncssPaid)
     if (IS_NCSS_TPL) return ncssFindPlay();
     // v1.9.44 QBV: CHỈ "chơi 1 lần"; đang gọi API (--busy) thì chờ, không double-submit.
@@ -4727,6 +4773,14 @@
       if (tm) {
         const mT = /([\d.,]+)\s*\/\s*([\d.,]+)/.exec(textOf(tm));
         if (mT) return { x: parseInt(mT[1].replace(/[.,]/g, ''), 10) || 0, y: parseInt(mT[2].replace(/[.,]/g, ''), 10) || 0 };
+      }
+    }
+    // v1.1.0 XMAS FEST 2026: "LƯỢT NHẬN HÔM NAY: X/Y" trong modal-mission-update hoặc lucky-globe__claims-today-r2
+    if (HOST === 'xmas.fconline.garena.vn') {
+      const xm = document.querySelector('[class*="modal-mission-update__total-label-r2"], [class*="lucky-globe__claims-today-r2"]');
+      if (xm) {
+        const mX = /([\d.,]+)\s*\/\s*([\d.,]+)/.exec(textOf(xm));
+        if (mX) return { x: parseInt(mX[1].replace(/[.,]/g, ''), 10) || 0, y: parseInt(mX[2].replace(/[.,]/g, ''), 10) || 0 };
       }
     }
     return null;
@@ -5306,11 +5360,11 @@
         mcFinish('gặp popup xác nhận tiêu FC/MC hoặc đổi quà — dừng check NV để bảo vệ tài nguyên');
         return;
       }
-      if (HOST === 'tcss.fconline.garena.vn') {
+      if (IS_TCSS_TPL) {
         const st = tcssNorm(swTxt);
         if (!/bạn có chắc chắn chọn quà này không|bạn đã chọn quà thành công|bạn đã đổi quà thành công/.test(st)) {
           MC.phase = 'round';
-          mcFinish('TCSS: gặp popup lạ - KHÔNG tự bấm (tránh xác nhận FC/MC)');
+          mcFinish(TCSS_TAG + ': gặp popup lạ - KHÔNG tự bấm (tránh xác nhận FC/MC)');
           return;
         }
       }
@@ -5370,7 +5424,7 @@
         return;
       }
       // 2) Cập nhật NV thông minh: mở 1 lần đọc tiến độ; CHỈ cập nhật lần 2 nếu vòng 1 thực sự có nhận thưởng (tránh mở đóng bảng 2 lần vô ích)
-      const singleUpdHost = (HOST === 'toty.fconline.garena.vn' || HOST === 'vqtg.fconline.garena.vn' || HOST === 'typhu.fconline.garena.vn' || HOST === 'bilac.fconline.garena.vn' || HOST === 'tcss.fconline.garena.vn' || IS_NCSS_TPL || HOST === 'fcohub.fconline.garena.vn' || HOST === 'hocvien.fconline.garena.vn' || HOST === 'cyber.fconline.garena.vn');
+      const singleUpdHost = (HOST === 'xmas.fconline.garena.vn' || HOST === 'toty.fconline.garena.vn' || HOST === 'vqtg.fconline.garena.vn' || HOST === 'typhu.fconline.garena.vn' || HOST === 'bilac.fconline.garena.vn' || IS_TCSS_TPL || IS_NCSS_TPL || HOST === 'fcohub.fconline.garena.vn' || HOST === 'hocvien.fconline.garena.vn' || HOST === 'cyber.fconline.garena.vn');
       const updMax = singleUpdHost ? 1 : (MC.gotClaims > 0 ? 2 : 1);
       if (MC.updUsed < updMax) {
         const upd = findUpdate();
@@ -5446,6 +5500,8 @@
   const HIST_KEY = 'fco_ss_history_all_v1';
   const HIST_MAX = 1000;
   const HIST_SITE_LIST = [
+    { host: 'xmas.fconline.garena.vn',    code: 'XMAS',    name: 'Xmas Fest 2026' },
+    { host: 'thangcap.fconline.garena.vn',code: 'THANGCAP',name: 'Thăng Cấp Đỉnh Cao' },
     { host: 'toty.fconline.garena.vn',    code: 'TOTY',    name: '27 Team of the Year' },
     { host: 'dcss.fconline.garena.vn',    code: 'DCSS',    name: 'Đường Chuyền Siêu Sao' },
     { host: 'legends.fconline.garena.vn', code: 'LEGENDS', name: 'Legends Match 2026' },
@@ -5956,52 +6012,63 @@
   function tcssSay(msg, kind, key) {
     if (key && TCSS.lastKey !== key) {
       TCSS.lastKey = key;
-      addLog('TCSS: ' + msg, kind === 'bad' ? 'bad' : kind === 'good' ? 'good' : 'info');
+      addLog(TCSS_TAG + ': ' + msg, kind === 'bad' ? 'bad' : kind === 'good' ? 'good' : 'info');
     }
     if (TCSS.lastStatus !== msg) {
       TCSS.lastStatus = msg;
-      setStatus('TCSS: ' + msg, kind || '');
+      setStatus(TCSS_TAG + ': ' + msg, kind || '');
     }
   }
   // CHỈ anchor "Chơi miễn phí" đang bật. scope = modal (nếu có), mặc định khu quay chính.
-  // v1.9.42: 4 nút trong .spin__play__mid đều có <span class="free">"Chơi miễn phí"</span>
-  // khi đủ lượt (spin1 / spin10 / spin50 / spin100 - bundle index-Dnwat2Pt.js). Bản cũ lấy
-  // nút ĐẦU TIÊN khớp -> có thể trúng nút x10/x50/x100 (đốt sạch lượt trong 1 cú bấm).
-  // Giờ ưu tiên nút quay 1 lượt (img spin1.png) rồi mới tới các nút nhiều lượt khác.
+  // v1.9.42 TCSS + v1.1.0 THĂNG CẤP ĐỈNH CAO:
+  //   - TCSS: .spin__play__mid a chứa span.free === "Chơi miễn phí", ưu tiên img spin1.png.
+  //   - THANGCAP: [class*="spin-play"] a[class*="spin-play__btn"] chứa span[class*="free"] === "Chơi miễn phí"
+  //     (ưu tiên btn-first-free / btn-1; khóa tuyệt đối btn-first 10FC và mọi nút 20/190/900/1800 FC/MC).
   function tcssFreeBtn(scope) {
-    if (HOST !== 'tcss.fconline.garena.vn') return null;
+    if (!IS_TCSS_TPL) return null;
+    const isThangCap = (HOST === 'thangcap.fconline.garena.vn');
     const root = scope || document;
-    const nodes = root.querySelectorAll(scope ? 'a' : '.spin__play__mid a');
+    const nodes = root.querySelectorAll(scope ? 'a' : (isThangCap ? '[class*="spin-play"] a[class*="spin-play__btn"], a[class*="spin-play__btn"]' : '.spin__play__mid a'));
+    const parseBtnCount = (a) => {
+      if (isThangCap) {
+        const cls = classOf(a);
+        if (/btn-first-free|btn-1(?:_|(?:\b|$))/i.test(cls) && !/btn-10|btn-100/i.test(cls)) return 1;
+        if (/btn-100/i.test(cls)) return 100;
+        if (/btn-50/i.test(cls)) return 50;
+        if (/btn-10/i.test(cls)) return 10;
+        return 1;
+      }
+      const im = a.querySelector('img');
+      const src = String((im && im.getAttribute && im.getAttribute('src')) || '');
+      const mm = /spin(\d+)\.png/i.exec(src);
+      return mm ? (parseInt(mm[1], 10) || 1) : 1;
+    };
     let best = null, bestN = Infinity;
     for (const a of nodes) {
       if (!visible(a) || isDisabled(a)) continue;
       const p = a.parentElement;
       if (p && isDisabled(p)) continue; // .spin__play__mid.disabled
-      const fs = a.querySelector('span.free');
+      const fs = isThangCap ? a.querySelector('span[class*="free"]') : a.querySelector('span.free');
       if (!fs) continue;
       const t = tcssNorm(textOf(fs));
       if (t !== 'chơi miễn phí') continue; // CHÍNH XÁC, không dính FC/MC
       if (/(fc|mc|\d)/i.test(t)) continue;
+      const fullTxt = tcssNorm(textOf(a));
+      if (/(fc|mc|\d)/i.test(fullTxt)) continue;
       const href = a.getAttribute && a.getAttribute('href');
       if (href && /^https?:/i.test(href)) continue;
-      const im = a.querySelector('img');
-      const src = String((im && im.getAttribute && im.getAttribute('src')) || '');
-      const mm = /spin(\d+)\.png/i.exec(src);
-      const n = mm ? (parseInt(mm[1], 10) || 1) : 1;
+      const n = parseBtnCount(a);
       if (n < bestN) { bestN = n; best = a; }
       if (n === 1) break;
     }
-    // v1.9.46: nếu hết lượt miễn phí và người dùng BẬT tùy chọn "TCSS: tự quay cả lượt TRẢ PHÍ (FC/MC)"
+    // v1.9.46: nếu hết lượt miễn phí và người dùng BẬT tùy chọn quay trả phí (ORCH luôn khóa false)
     if (!best && S.tcssPaid) {
       let paidBest = null, paidN = Infinity;
       for (const a of nodes) {
         if (!visible(a) || isDisabled(a)) continue;
         const p = a.parentElement;
         if (p && isDisabled(p)) continue;
-        const im = a.querySelector('img');
-        const src = String((im && im.getAttribute && im.getAttribute('src')) || '');
-        const mm = /spin(\d+)\.png/i.exec(src);
-        const n = mm ? (parseInt(mm[1], 10) || 1) : 1;
+        const n = parseBtnCount(a);
         if (n < paidN) { paidN = n; paidBest = a; }
         if (n === 1) break;
       }
@@ -6019,16 +6086,40 @@
   }
   // true = đã xử lý/khóa engine chung cho tick này.
   function tcssTick(now) {
-    if (HOST !== 'tcss.fconline.garena.vn') return false;
+    if (!IS_TCSS_TPL) return false;
     // v1.9.41 POPUP GATE: đang có popup/thông báo -> KHÔNG bấm gì (kể cả khi AUTO đã tắt),
     // và trả TRUE để engine chung không chen vào.
     if (typeof PG !== 'undefined' && PG.blocked) return true;
-    if (engine.reloading) return true;    // v1.9.39 (QA L4): popup HẾT PHIÊN (Unauthorized) là Swal/ReactModal -> nếu chặn ở
-    // nhánh (a)/(f) thì engine SESSION-DEAD của doTick không bao giờ thấy để reload.
-    // Nhường lại cho doTick/ deadWatch xử lý (deadWatch quét bodyText độc lập).
+    if (engine.reloading) return true;
+    // v1.9.39 (QA L4): popup HẾT PHIÊN (Unauthorized) là Swal/ReactModal -> nhường deadWatch xử lý.
     if (typeof isDeadSessionText === 'function' && typeof findPopup === 'function') {
       const dp = findPopup();
       if (dp && isDeadSessionText(textOf(dp))) return false;
+    }
+    // v1.1.0: đóng popup quà/thông báo Giáng sinh (.modal-received-gift/.modal-jackpot) ngay cả trước pha NV nếu bảng NV không mở
+    const recvEarly = !missionBoardScope()
+      ? Array.prototype.find.call(document.querySelectorAll('.modal-received-gift, .modal-received-gifts, .modal-jackpot'), visible)
+      : null;
+    if (recvEarly && isAutoWorkAllowed()) {
+      try {
+        if (TCSS.recvLoggedEl !== recvEarly) {
+          TCSS.recvLoggedEl = recvEarly;
+          extractPopupRewards(recvEarly);
+        }
+      } catch (eTCSSH0) { console.error('[FCO tcss hist]', eTCSSH0); }
+      if (now - TCSS.recvAt >= 500) {
+        TCSS.recvAt = now;
+        TCSS.recvTries = (TCSS.recvTries || 0) + 1;
+        const x0 = recvEarly.querySelector('a.close, [data-dismiss="modal"], .close');
+        if (x0 && visible(x0) && !isDisabled(x0)) fireClick(x0);
+        else {
+          const ovR0 = recvEarly.closest('[class*="ReactModal__Overlay"]');
+          if (ovR0 && TCSS.recvTries % 2 === 1) fireClick(ovR0);
+          else sendEsc();
+        }
+      }
+      tcssSay('popup quà/thông báo - chỉ đóng, không chọn thêm.', '', 'recv');
+      return true;
     }
     if (MC.running || missionBoardScope()) return false; // nhường chu trình CHECK NV
     if (S.autoOn) markProgress(); // trang đang được điều khiển = còn sống
@@ -6052,10 +6143,9 @@
         }
         return true;
       }
-      // v1.9.39 SAFETY: Swal lạ trên TCSS -> KHÔNG tự bấm. Có thể là xác nhận quay FC/MC
-      // hoặc thông báo lỗi; để người dùng tự xử lý, tuyệt đối không tiêu tiền.
+      // v1.9.39 SAFETY: Swal lạ -> KHÔNG tự bấm. Có thể là xác nhận quay FC/MC hoặc lỗi.
       if (/không có lượt|hết lượt|không đủ lượt/.test(st) && S.autoOn) {
-        stopAuto('TCSS: site báo hết lượt miễn phí - AUTO tắt (chờ lượt mới).', 'bad');
+        stopAuto(TCSS_TAG + ': site báo hết lượt miễn phí - AUTO tắt (chờ lượt mới).', 'bad');
         return true;
       }
       tcssSay('popup thông báo khác - tool KHÔNG tự bấm (tránh xác nhận quay FC/MC). Bạn tự đóng/xử lý.', 'warn', 'swal-other');
@@ -6066,7 +6156,7 @@
     const drap = Array.prototype.find.call(document.querySelectorAll('.modal-drap-gift'), visible);
     if (drap) {
       if (!isAutoWorkAllowed() || !S.tcssGift) {
-        tcssSay('modal BẮT BUỘC chọn 1 trong 2 phần quà - đang chờ BẠN chọn (bật AUTO & "TCSS: tự chọn quà" nếu muốn tự chọn).', 'warn', 'gift-wait');
+        tcssSay('modal BẮT BUỘC chọn 1 trong 2 phần quà - đang chờ BẠN chọn (bật AUTO & tự chọn quà nếu muốn).', 'warn', 'gift-wait');
         return true;
       }
       if (TCSS.giftCount >= 3) {
@@ -6138,28 +6228,24 @@
     const zero = tr.found && tr.n !== null && tr.n <= 0 && !S.tcssPaid;
     if (S.autoTurns && S.turnCheck && !engine.reloading) {
       if (zero) {
-        if (S.autoOn && (now - (engine.manualStartAt || 0)) >= 2200) stopAuto('TCSS: hết lượt miễn phí - AUTO tắt (chế độ theo lượt).', 'bad');
+        if (S.autoOn && (now - (engine.manualStartAt || 0)) >= 2200) stopAuto(TCSS_TAG + ': hết lượt miễn phí - AUTO tắt (chế độ theo lượt).', 'bad');
         else if (!S.autoOn) tcssSay('hết lượt miễn phí - chờ lượt mới.', '', 'zero');
         return true;
       }
       if (!S.autoOn && isOrchRunningNow() && ORCH.phase === 'cards' && tr.found && tr.n !== null && tr.n > 0) {
         const pgHoldT = (typeof PG !== 'undefined' && PG.holdUntil) ? PG.holdUntil : 0;
-        if (now >= pgHoldT) startAuto('TCSS: còn ' + tr.n + ' lượt miễn phí - tự bật AUTO.');
+        if (now >= pgHoldT) startAuto(TCSS_TAG + ': còn ' + tr.n + ' lượt miễn phí - tự bật AUTO.');
       }
     }
     if (!S.autoOn) {
       if (typeof PG !== 'undefined' && PG.blocked) tcssSay('đang đóng thông báo — xong tự quay tiếp.', '', 'idle');
       else tcssSay('AUTO đang tắt - bật AUTO để tự chơi lượt miễn phí.', '', 'idle');
-      // v1.9.39 (RE-QA #2 / L7 hardening): trên TCSS KHÔNG bao giờ để doTick() rơi xuống
-      // cổng generic bên dưới (popup-cleaner ~dòng 4726 và nhánh STOP_RE ~dòng 4868 đều gọi
-      // findConfirmIn()+fireClick() - có thể là nút xác nhận quay FC/MC / dùng Vé).
-      // Trả TRUE để khóa engine chung cho tick này (tcssTick là nơi DUY NHẤT được bấm).
-      return HOST === 'tcss.fconline.garena.vn';
+      return IS_TCSS_TPL;
     }
 
     // (h) Giới hạn lượt
     if (S.maxOpens > 0 && engine.opens >= S.maxOpens) {
-      stopAuto('TCSS: đã đạt giới hạn ' + S.maxOpens + ' lượt - AUTO tắt.', 'bad');
+      stopAuto(TCSS_TAG + ': đã đạt giới hạn ' + S.maxOpens + ' lượt - AUTO tắt.', 'bad');
       return true;
     }
     if (now - engine.lastPlay < Math.max(100, Number(S.delay) || 400)) return true;
@@ -11127,8 +11213,8 @@
       try { pgState = popupGateTick(now); } catch (ePG) { console.error('[FCO popupGate]', ePG); }
       if (pgState === 'hit' || pgState === 'dead') { markProgress(); return; }
     }
-    // v1.9.39 TCSS: engine riêng - CHỈ bấm "Chơi miễn phí", chặn FC/MC + mọi modal nguy hiểm
-    if (HOST === 'tcss.fconline.garena.vn') {
+    // v1.9.39/v1.1.0 TCSS & THĂNG CẤP: engine riêng - CHỈ bấm "Chơi miễn phí", chặn FC/MC + mọi modal nguy hiểm
+    if (IS_TCSS_TPL) {
       try { tcssTick(now); } catch (e2T) { console.error('[FCO tcssTick]', e2T); }
       return;
     }
@@ -11279,10 +11365,10 @@
       const ptext = textOf(popup);
       // v1.9.39 TCSS SAFETY: tcssTick đã xử lý mọi ReactModal + Swal của TCSS. Nếu còn
       // popup lạ tới đây -> KHÔNG tự bấm bất kỳ nút nào (có thể là xác nhận quay FC/MC).
-      if (HOST === 'tcss.fconline.garena.vn') {
+      if (IS_TCSS_TPL) {
         markProgress();
         engine.popupRepeat = 0;
-        setStatus('TCSS: popup lạ đang mở - tool KHÔNG tự bấm (tránh xác nhận FC/MC). Bạn tự xử lý.', 'warn');
+        setStatus(TCSS_TAG + ': popup lạ đang mở - tool KHÔNG tự bấm (tránh xác nhận FC/MC). Bạn tự xử lý.', 'warn');
         return;
       }
       // v1.9.44 QBV SAFETY: sự kiện không có FC/MC nhưng ĐIỂM và PHIẾU là tài nguyên thật.
@@ -11509,8 +11595,8 @@
       markProgress(); // SKW đang điều phối/chờ lượt = trang sống, không autoReload
       return;
     }
-    // v1.9.39 TCSS: tcssTick là nơi DUY NHẤT được bấm nút quay (chỉ free) - generic không bấm
-    if (HOST === 'tcss.fconline.garena.vn') {
+    // v1.9.39/v1.1.0 TCSS & THĂNG CẤP: tcssTick là nơi DUY NHẤT được bấm nút quay (chỉ free) - generic không bấm
+    if (IS_TCSS_TPL) {
       markProgress();
       return;
     }
@@ -11733,6 +11819,8 @@
   const ORCH_KEY = 'fco_orch_v1';
   const ORCH_ACC_KEY = 'fco_accounts_v1';
   const ORCH_SITES = [
+    { host: 'xmas.fconline.garena.vn',    code: 'XMAS',    name: 'Xmas Fest 2026',       hasPred: false },
+    { host: 'thangcap.fconline.garena.vn',code: 'THANGCAP',name: 'Thăng Cấp Đỉnh Cao',   hasPred: false },
     { host: 'toty.fconline.garena.vn',    code: 'TOTY',    name: '27 Team of the Year',  hasPred: false },
     { host: 'dcss.fconline.garena.vn',    code: 'DCSS',    name: 'Đường Chuyền Siêu Sao',hasPred: false },
     { host: 'legends.fconline.garena.vn', code: 'LEGENDS', name: 'Legends Match 2026',   hasPred: false },
@@ -11757,14 +11845,13 @@
   const ORCH_VALID_HOSTS = new Set(ORCH_SITES.map((x) => x.host));
   /* __FCO_ORCH_CONFIG_START__ */
   const ORCH_DEFAULTS = {
-    configSig: 'v1.0.9-default',
+    configSig: 'v1.1.0-default',
     queue: [
+      'xmas.fconline.garena.vn',
+      'thangcap.fconline.garena.vn',
       'toty.fconline.garena.vn',
-      'legends.fconline.garena.vn',
-      'tcss.fconline.garena.vn',
-      'fcpro.fconline.garena.vn',
-      'skht.fconline.garena.vn',
-      'epl.fconline.garena.vn'
+      'epl.fconline.garena.vn',
+      'skht.fconline.garena.vn'
     ],
     waitPageLoad: true,
     doMissions: true,
@@ -12821,8 +12908,8 @@
           orchRenderUI();
         }
       };
-      // v2.1.7 / v1.0.7: fallback đọc khung ngày sự kiện trong text DOM (+ bundle same-origin) cho các trang không trả end_date (TCSS / BILAC / TYPHU / VQTG)
-      if (HOST === 'tcss.fconline.garena.vn' || HOST === 'bilac.fconline.garena.vn' || HOST === 'typhu.fconline.garena.vn' || HOST === 'vqtg.fconline.garena.vn') {
+      // v2.1.7 / v1.0.7 / v1.1.0: fallback đọc khung ngày sự kiện trong text DOM (+ bundle same-origin) cho các trang không trả end_date (TCSS / THANGCAP / BILAC / TYPHU / VQTG)
+      if (IS_TCSS_TPL || HOST === 'bilac.fconline.garena.vn' || HOST === 'typhu.fconline.garena.vn' || HOST === 'vqtg.fconline.garena.vn') {
         const checkDateRangeText = (txt) => {
           if (!txt) return false;
           const dm = /từ\s*:?\s*(?:ngày\s+)?(\d{1,2})[./-](\d{1,2})(?:[./-](20\d{2}))?\s*(?:đến|tới|-|–|—)\s*(?:ngày\s+)?(\d{1,2})[./-](\d{1,2})[./-](20\d{2})/i.exec(txt);
@@ -13227,7 +13314,8 @@
       overlayBlocksSpin ||
       (HOST === 'vqtg.fconline.garena.vn' && document.querySelector('.spin__type__actions a.is-spinning')) ||
       (HOST === 'typhu.fconline.garena.vn' && (document.querySelector('.spin__board.spining') || document.querySelector('.spin__dice.animation'))) ||
-      (HOST === 'toty.fconline.garena.vn' && !!(document.querySelector('.isProcessing, [class*="_isProcessing_"]') || document.querySelector('[class*="lucky-wheel__spin-actions"] button:disabled')))
+      (HOST === 'toty.fconline.garena.vn' && !!(document.querySelector('.isProcessing, [class*="_isProcessing_"]') || document.querySelector('[class*="lucky-wheel__spin-actions"] button:disabled'))) ||
+      (HOST === 'xmas.fconline.garena.vn' && !!(document.querySelector('[class*="lucky-globe__globe-body--shaking"], [class*="lucky-globe__inner-light--glowing"]') || document.querySelector('button[class*="lucky-globe__play-one-btn"]:disabled')))
     );
     const curTurnsNow = orchReadLocalTurns();
     const curPredSig = HAS_EPL && typeof EPLP !== 'undefined'
@@ -14229,9 +14317,9 @@
       cardPane.appendChild(rowTP('fco-tp-fast', 'TẮT HIỆU ỨNG site - chế độ nhanh', S.tyFast, (v) => { S.tyFast = v; saveS(); }));
       cardPane.appendChild(rowTP('fco-tp-gift', 'THẺ CƠ HỘI: tự chọn gói quà ĐẦU TIÊN', S.tyAutoGift, (v) => { S.tyAutoGift = v; saveS(); }));
     }
-    if (HOST === 'tcss.fconline.garena.vn') {
-      cardPane.appendChild(row('fco-ss-tcssGift', 'TCSS: tự chọn 1 trong 2 gói quà khi site BẮT BUỘC'));
-      cardPane.appendChild(row('fco-ss-tcssPaid', 'TCSS: tự quay cả lượt TRẢ PHÍ (tốn FC/MC)'));
+    if (IS_TCSS_TPL) {
+      cardPane.appendChild(row('fco-ss-tcssGift', TCSS_TAG + ': tự chọn 1 trong 2 gói quà khi site BẮT BUỘC'));
+      cardPane.appendChild(row('fco-ss-tcssPaid', TCSS_TAG + ': tự quay cả lượt TRẢ PHÍ (tốn FC/MC)'));
     }
     if (HOST === 'typhu.fconline.garena.vn') {
       cardPane.appendChild(row('fco-ss-typhuPaid', 'TYPHU: tự đổ xúc xắc TRẢ PHÍ (tốn FC/MC)'));
@@ -14947,7 +15035,7 @@
     raw.st(deadWatch, 400);
     raw.si(deadWatch, 400);
     // v2.0.3 + v1.0.7: Tự bấm nút "Tắt hiệu ứng" / "Bỏ qua hiệu ứng" CỦA SITE chỉ khi AUTO hoặc chuỗi đang chạy
-    if (S.animAll || ((HOST === 'typhu.fconline.garena.vn' || HOST === 'tcss.fconline.garena.vn') && S.tyFast)) {
+    if (S.animAll || ((HOST === 'typhu.fconline.garena.vn' || IS_TCSS_TPL) && S.tyFast)) {
       let tpTries = 0;
       const tpTick = () => {
         if (!isAutoWorkAllowed()) {

@@ -158,3 +158,42 @@ test('extractEventDateRangeFromText parses Vietnamese date ranges from minified 
   );
   assert.equal(extractEventDateRangeFromText('không có ngày hết hạn'), null);
 });
+
+test('classifyEventProbe handles xmas.fconline.garena.vn (/api/app/param) and thangcap.fconline.garena.vn (bundle date range)', () => {
+  const DEC24 = Date.parse('2026-12-24T20:00:00+07:00');
+  const xmasActive = classifyEventProbe({
+    host: 'xmas.fconline.garena.vn',
+    rootStatus: 200,
+    paramData: {
+      startTime: '2026-12-22T00:00:00+07:00',
+      endTime: '2027-01-05T23:59:59+07:00',
+      missionStopAt: '2027-01-05T23:59:59+07:00',
+    },
+    nowMs: DEC24,
+  });
+  assert.equal(xmasActive.status, 'active');
+  assert.equal(xmasActive.reason, 'Đang mở đến 05/01/2027');
+
+  const thangCapActive = classifyEventProbe({
+    host: 'thangcap.fconline.garena.vn',
+    rootStatus: 200,
+    userGetData: { status: 'fail', payload: { event_started: 1, error_code: 'not_logged_in' } },
+    bundleStartDate: '2026-12-24',
+    bundleEndDate: '2027-01-02',
+    nowMs: DEC24,
+  });
+  assert.equal(thangCapActive.status, 'active');
+  assert.equal(thangCapActive.reason, 'Đang mở đến 02/01/2027');
+
+  const thangCapExpired = classifyEventProbe({
+    host: 'thangcap.fconline.garena.vn',
+    rootStatus: 200,
+    userGetData: { status: 'fail', payload: { event_started: 1, error_code: 'not_logged_in' } },
+    bundleStartDate: '2026-12-24',
+    bundleEndDate: '2027-01-02',
+    nowMs: Date.parse('2027-01-03T01:00:00+07:00'),
+  });
+  assert.equal(thangCapExpired.status, 'expired');
+  assert.equal(thangCapExpired.reason, 'Hết hạn 02/01/2027');
+});
+

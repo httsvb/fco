@@ -20,6 +20,8 @@ export interface ProbePayload {
 }
 
 export const ALLOWED_EVENT_HOSTS: readonly string[] = [
+  'xmas.fconline.garena.vn',
+  'thangcap.fconline.garena.vn',
   'toty.fconline.garena.vn',
   'dcss.fconline.garena.vn',
   'legends.fconline.garena.vn',
@@ -329,6 +331,7 @@ export function classifyEventProbe(probe: ProbePayload): EventStatusInfo {
 }
 
 const PARAM_API_HOSTS = new Set([
+  'xmas.fconline.garena.vn',
   'toty.fconline.garena.vn',
   'dcss.fconline.garena.vn',
   'ngayhoi.fconline.garena.vn',
@@ -342,6 +345,7 @@ const PARAM_API_HOSTS = new Set([
 ]);
 
 const USER_GET_API_HOSTS = new Set([
+  'thangcap.fconline.garena.vn',
   'epl.fconline.garena.vn',
   'typhu.fconline.garena.vn',
   'tcss.fconline.garena.vn',
@@ -354,6 +358,7 @@ const USER_GET_API_HOSTS = new Set([
 
 // Hosts whose /api/user/get does not expose end_date (or returns not_logged_in even after expiry)
 const BUNDLE_DATE_FALLBACK_HOSTS = new Set([
+  'thangcap.fconline.garena.vn',
   'typhu.fconline.garena.vn',
   'vqtg.fconline.garena.vn',
   'bilac.fconline.garena.vn',

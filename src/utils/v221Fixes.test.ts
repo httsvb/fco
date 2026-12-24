@@ -296,6 +296,7 @@ test('v2.2.2 isSafeRewardPopup auto-dismisses Legends final reward/BINGO popups 
   const makeEvaluator = (host: string) => {
     const fn = new Function(
       'HOST',
+      'IS_TCSS_TPL',
       'STOP_RE',
       'PG_TCSS_RESULT_SEL',
       'isDeadSessionText',
@@ -305,6 +306,7 @@ test('v2.2.2 isSafeRewardPopup auto-dismisses Legends final reward/BINGO popups 
       `${block}\nreturn { isSafeRewardPopup, isSafeAutoDismissPopup };`,
     ) as (
       host: string,
+      isTcssTpl: boolean,
       stopRe: RegExp,
       tcssSel: string,
       isDead: (t: string) => boolean,
@@ -317,6 +319,7 @@ test('v2.2.2 isSafeRewardPopup auto-dismisses Legends final reward/BINGO popups 
     };
     return fn(
       host,
+      host === 'tcss.fconline.garena.vn' || host === 'thangcap.fconline.garena.vn',
       /(hết lượt|không đủ lượt|sự kiện đã kết thúc)/i,
       '.modal-received-gift',
       (t: string) => /unauthorized|hết phiên/i.test(t),
@@ -420,6 +423,7 @@ test('v2.2.3 DCSS tactic notice, EPL locked milestone guard, and DCSS GSAP boost
   const block = raw.slice(startIdx, endIdx);
   const dcssEval = new Function(
     'HOST',
+    'IS_TCSS_TPL',
     'STOP_RE',
     'PG_TCSS_RESULT_SEL',
     'isDeadSessionText',
@@ -429,6 +433,7 @@ test('v2.2.3 DCSS tactic notice, EPL locked milestone guard, and DCSS GSAP boost
     `${block}\nreturn { isSafeAutoDismissPopup };`,
   )(
     'dcss.fconline.garena.vn',
+    false,
     /(hết lượt|không đủ lượt)/i,
     '.modal-received-gift',
     (t: string) => /unauthorized|hết phiên/i.test(t),
@@ -473,6 +478,7 @@ test('v2.2.4 fixes CYBER /missions-cyber route & button selector, HOCVIEN level-
   const block = raw.slice(startIdx, endIdx);
   const hvEval = new Function(
     'HOST',
+    'IS_TCSS_TPL',
     'STOP_RE',
     'PG_TCSS_RESULT_SEL',
     'isDeadSessionText',
@@ -482,6 +488,7 @@ test('v2.2.4 fixes CYBER /missions-cyber route & button selector, HOCVIEN level-
     `${block}\nreturn { isSafeAutoDismissPopup };`,
   )(
     'hocvien.fconline.garena.vn',
+    false,
     /(hết lượt|không đủ lượt)/i,
     '.modal-received-gift',
     (t: string) => /unauthorized|hết phiên/i.test(t),
@@ -522,6 +529,7 @@ test('v2.2.5 supports FC Pro All-Star 2026 (fcpro) live play-new DOM, GSAP cut, 
   const block = raw.slice(startIdx, endIdx);
   const fcproEval = new Function(
     'HOST',
+    'IS_TCSS_TPL',
     'STOP_RE',
     'PG_TCSS_RESULT_SEL',
     'isDeadSessionText',
@@ -531,6 +539,7 @@ test('v2.2.5 supports FC Pro All-Star 2026 (fcpro) live play-new DOM, GSAP cut, 
     `${block}\nreturn { isSafeRewardPopup, isSafeAutoDismissPopup };`,
   )(
     'fcpro.fconline.garena.vn',
+    false,
     /(hết lượt|không đủ lượt|cần ít nhất\s*\d+\s*lượt)/i,
     '.modal-received-gift',
     (t: string) => /unauthorized|hết phiên/i.test(t),
@@ -562,23 +571,29 @@ test('v2.2.5 supports FC Pro All-Star 2026 (fcpro) live play-new DOM, GSAP cut, 
     false,
   );
 
-  // 4) Default queue in ORCH_DEFAULTS includes all 6 active general daily free-mission events (DCSS expired 20/12/2026)
-  assert.ok(raw.includes("configSig: 'v1.0.9-default'"));
+  // 4) Default queue in ORCH_DEFAULTS includes all 5 active general daily free-mission events (v1.1.0)
+  assert.ok(raw.includes("configSig: 'v1.1.0-default'"));
   const defStart = raw.indexOf('/* __FCO_ORCH_CONFIG_START__ */');
   const defEnd = raw.indexOf('/* __FCO_ORCH_CONFIG_END__ */');
   const defBlock = raw.slice(defStart, defEnd);
   for (const host of [
+    'xmas.fconline.garena.vn',
+    'thangcap.fconline.garena.vn',
     'toty.fconline.garena.vn',
-    'legends.fconline.garena.vn',
-    'tcss.fconline.garena.vn',
-    'fcpro.fconline.garena.vn',
-    'skht.fconline.garena.vn',
     'epl.fconline.garena.vn',
+    'skht.fconline.garena.vn',
   ]) {
     assert.ok(defBlock.includes(host), `Expected ${host} in ORCH_DEFAULTS.queue`);
   }
-  assert.equal(defBlock.includes('dcss.fconline.garena.vn'), false, 'Expired dcss must not be in default queue');
-  assert.equal(defBlock.includes('bilac.fconline.garena.vn'), false, 'Expired bilac must not be in default queue');
+  for (const expiredHost of [
+    'dcss.fconline.garena.vn',
+    'legends.fconline.garena.vn',
+    'tcss.fconline.garena.vn',
+    'fcpro.fconline.garena.vn',
+    'bilac.fconline.garena.vn',
+  ]) {
+    assert.equal(defBlock.includes(expiredHost), false, `Expired ${expiredHost} must not be in default queue`);
+  }
   assert.ok(
     raw.includes("if (!S.autoOn && isOrchRunningNow() && ORCH.phase === 'cards' && tr.found && tr.n !== null && tr.n > 0)"),
     'TCSS auto-start under orchestrator must wait for cards phase',
@@ -607,6 +622,7 @@ test('v2.2.6 skips non-existent Vua FD tab on fcpro and advances past pre-open "
   const block = raw.slice(startIdx, endIdx);
   const fcproEval = new Function(
     'HOST',
+    'IS_TCSS_TPL',
     'STOP_RE',
     'PG_TCSS_RESULT_SEL',
     'isDeadSessionText',
@@ -616,6 +632,7 @@ test('v2.2.6 skips non-existent Vua FD tab on fcpro and advances past pre-open "
     `${block}\nreturn { isSafeAutoDismissPopup };`,
   )(
     'fcpro.fconline.garena.vn',
+    false,
     /(hết lượt|không đủ lượt)/i,
     '.modal-received-gift',
     (t: string) => /unauthorized|hết phiên/i.test(t),
@@ -644,6 +661,7 @@ test('v2.2.7 supports Bi Lắc FCO (bilac, 11/12-17/12/2026): GSAP cut, buttonle
   const block = raw.slice(startIdx, endIdx);
   const bilacEval = new Function(
     'HOST',
+    'IS_TCSS_TPL',
     'STOP_RE',
     'PG_TCSS_RESULT_SEL',
     'isDeadSessionText',
@@ -653,6 +671,7 @@ test('v2.2.7 supports Bi Lắc FCO (bilac, 11/12-17/12/2026): GSAP cut, buttonle
     `${block}\nreturn { isSafeRewardPopup, isSafeAutoDismissPopup };`,
   )(
     'bilac.fconline.garena.vn',
+    false,
     /(hết lượt|không có lượt|không đủ lượt)/i,
     '.modal-received-gift',
     (t: string) => /unauthorized|hết phiên/i.test(t),
@@ -690,6 +709,7 @@ test('v2.2.8 detects Vietnamese Garena dead-session errors (Legends/EPL) instead
 
   const evaluator = new Function(
     'HOST',
+    'IS_TCSS_TPL',
     'STOP_RE',
     'PG_TCSS_RESULT_SEL',
     'visible',
@@ -698,6 +718,7 @@ test('v2.2.8 detects Vietnamese Garena dead-session errors (Legends/EPL) instead
     `${raw.slice(deadStart, deadEnd)}\n${raw.slice(pgStart, pgEnd)}\nreturn { isDeadSessionText, isSafeAutoDismissPopup };`,
   )(
     'legends.fconline.garena.vn',
+    false,
     /(hết lượt|không đủ lượt)/i,
     '.modal-received-gift',
     () => true,
@@ -828,6 +849,7 @@ test('v1.0.3 hardens EPL modal-team onboarding, daily free points claim (a.icon-
   const pgEnd = raw.indexOf('function pgDismissSafeConfirm(el)');
   const eplPopupEval = new Function(
     'HOST',
+    'IS_TCSS_TPL',
     'STOP_RE',
     'PG_TCSS_RESULT_SEL',
     'isDeadSessionText',
@@ -837,6 +859,7 @@ test('v1.0.3 hardens EPL modal-team onboarding, daily free points claim (a.icon-
     `${raw.slice(pgStart, pgEnd)}\nreturn { isSafeAutoDismissPopup };`,
   )(
     'epl.fconline.garena.vn',
+    false,
     stopRe,
     '.modal-received-gift',
     (t: string) => /unauthorized|hết phiên/i.test(t),
@@ -897,6 +920,7 @@ test('v1.0.4 supports 27 Team of the Year (toty.fconline.garena.vn): live select
   const pgEnd = raw.indexOf('function pgDismissSafeConfirm(el)');
   const totyEval = new Function(
     'HOST',
+    'IS_TCSS_TPL',
     'STOP_RE',
     'PG_TCSS_RESULT_SEL',
     'isDeadSessionText',
@@ -906,6 +930,7 @@ test('v1.0.4 supports 27 Team of the Year (toty.fconline.garena.vn): live select
     `${raw.slice(pgStart, pgEnd)}\nreturn { isSafeRewardPopup, isSafeAutoDismissPopup };`,
   )(
     'toty.fconline.garena.vn',
+    false,
     stopRe,
     '.modal-received-gift',
     (t: string) => /unauthorized|hết phiên/i.test(t),
@@ -974,8 +999,8 @@ test('v1.0.4 supports 27 Team of the Year (toty.fconline.garena.vn): live select
     'readMissionSpins must read TOTY lucky-wheel__missions-count',
   );
   assert.ok(
-    raw.includes("HOST === 'tcss.fconline.garena.vn' || HOST === 'bilac.fconline.garena.vn' || HOST === 'typhu.fconline.garena.vn' || HOST === 'vqtg.fconline.garena.vn'"),
-    'orchProbeCurrentExpired must include tcss.fconline.garena.vn and bilac.fconline.garena.vn in DOM/bundle date-range expiry fallback',
+    raw.includes("IS_TCSS_TPL || HOST === 'bilac.fconline.garena.vn' || HOST === 'typhu.fconline.garena.vn' || HOST === 'vqtg.fconline.garena.vn'"),
+    'orchProbeCurrentExpired must include IS_TCSS_TPL (tcss + thangcap) and bilac.fconline.garena.vn in DOM/bundle date-range expiry fallback',
   );
 
   const ignoreReMatch = raw.match(/const IGNORE_URL_RE = (\/[\s\S]*?\/[a-z]*);/);
@@ -1307,6 +1332,148 @@ test('v1.0.8 cleanly resets runtime state on orchStart restart without reload an
   assert.ok(raw.includes('const skipMissionsNow = !ORCH.doMissions;'));
   assert.ok(raw.includes('ORCH_RT.startedAt = now;'));
 });
+
+test('v1.1.0 supports XMAS FEST 2026 (xmas) and Thăng Cấp Đỉnh Cao (thangcap) with strict paid/shop/voucher lockouts', () => {
+  const { raw } = loadV221Helpers();
+
+  // 1) Structural selectors & network turn parsing for XMAS & THANGCAP
+  assert.ok(raw.includes("'xmas.fconline.garena.vn': ['button[class*=\"lucky-globe__play-one-btn\"]'"));
+  assert.ok(raw.includes("'xmas.fconline.garena.vn': ['button[class*=\"lucky-globe__mission-btn\"]'"));
+  assert.ok(raw.includes("'thangcap.fconline.garena.vn': ['[class*=\"spin-play\"] a[class*=\"spin-play__btn\"]']"));
+  assert.ok(raw.includes("'thangcap.fconline.garena.vn': ['img[src*=\"btn-mission\"]']"));
+  assert.ok(raw.includes("'free_spin'"), 'netScanTurns must scan free_spin for thangcap');
+  assert.ok(raw.includes('\\bdisable\\b'), 'isDisabled must catch thangcap mid-spin standalone disable class');
+  assert.ok(raw.includes("const recvEarly = !missionBoardScope()"), 'tcssTick must auto-dismiss holiday/reward modals before mission board');
+
+  // 2) XMAS popup guards: allow pure reward modals, strictly block voucher/shop buy confirms
+  const stopLineMatch = raw.match(/const STOP_RE = (\/.*\/[a-z]*);/);
+  assert.ok(stopLineMatch, 'STOP_RE must exist');
+  const stopRe = new Function(`return ${stopLineMatch[1]};`)() as RegExp;
+  const pgStart = raw.indexOf('const PG_DANGER_CONFIRM_RE =');
+  const pgEnd = raw.indexOf('function pgDismissSafeConfirm(el)');
+  const xmasEval = new Function(
+    'HOST',
+    'IS_TCSS_TPL',
+    'STOP_RE',
+    'PG_TCSS_RESULT_SEL',
+    'isDeadSessionText',
+    'visible',
+    'isDisabled',
+    'textOf',
+    `${raw.slice(pgStart, pgEnd)}\nreturn { isSafeRewardPopup, isSafeAutoDismissPopup };`,
+  )(
+    'xmas.fconline.garena.vn',
+    false,
+    stopRe,
+    '.modal-received-gift',
+    (t: string) => /unauthorized|hết phiên/i.test(t),
+    () => true,
+    () => false,
+    (el: unknown) => String((el as { text?: string })?.text || ''),
+  ) as {
+    isSafeRewardPopup: (t: string, el?: unknown) => boolean;
+    isSafeAutoDismissPopup: (t: string, el?: unknown) => boolean;
+  };
+
+  const xmasRewardModal = {
+    matches: (sel: string) => sel.includes('modal-single-gift'),
+    querySelector: () => null,
+    querySelectorAll: () => [{ classList: { contains: () => false }, text: 'Xác nhận' }],
+  };
+  const xmasVoucherModal = {
+    matches: (sel: string) => sel.includes('modal-voucher-received'),
+    querySelector: () => null,
+    querySelectorAll: () => [{ classList: { contains: () => false }, text: 'Dùng ngay' }],
+  };
+  const xmasBuyModal = {
+    matches: (sel: string) => sel.includes('modal-confirm-buy'),
+    querySelector: () => null,
+    querySelectorAll: () => [{ classList: { contains: () => false }, text: 'Xác nhận' }],
+  };
+
+  assert.equal(xmasEval.isSafeRewardPopup('Chúc mừng bạn đã nhận được Gói cầu thủ 120+', xmasRewardModal), true);
+  assert.equal(xmasEval.isSafeRewardPopup('Chúc mừng bạn đã nhận được Phiếu giảm giá 50% Dùng ngay', xmasVoucherModal), false);
+  assert.equal(xmasEval.isSafeRewardPopup('Xác nhận mua gói quà Giáng Sinh?', xmasBuyModal), false);
+  assert.equal(xmasEval.isSafeAutoDismissPopup('Bạn có chắc chắn muốn mua gói này tại Holiday Shop?', xmasBuyModal), false);
+  assert.equal(xmasEval.isSafeAutoDismissPopup('Bạn chưa hoàn thành nhiệm vụ nào mới'), true);
+
+  // 3) THANGCAP tcssFreeBtn behavioral test: clicks ONLY "Chơi miễn phí", strictly ignores paid 10FC/20FC and .disable buttons
+  const tcssNormMatch = raw.match(/function tcssNorm\(s\) \{[\s\S]*?\n  \}/);
+  const tcssFreeMatch = raw.match(/function tcssFreeBtn\(scope\) \{[\s\S]*?\n  \}/);
+  assert.ok(tcssNormMatch && tcssFreeMatch, 'tcssNorm & tcssFreeBtn must exist');
+  const isDisMatch = raw.match(/function isDisabled\(el\) \{[\s\S]*?\n  \}/);
+  assert.ok(isDisMatch, 'isDisabled must exist');
+
+  type MockAnchor = {
+    id: string;
+    className: string;
+    spanClass: string;
+    spanText: string;
+    href?: string;
+    parentElement?: { className: string } | null;
+    querySelector: (sel: string) => { className: string; text: string } | null;
+    getAttribute: (k: string) => string | null;
+  };
+  const makeBtn = (id: string, className: string, spanClass: string, spanText: string): MockAnchor => ({
+    id,
+    className,
+    spanClass,
+    spanText,
+    parentElement: null,
+    querySelector: (sel: string) => (sel.includes('free') && spanClass.includes('free') ? { className: spanClass, text: spanText } : null),
+    getAttribute: (k: string) => (k === 'href' ? '#' : null),
+  });
+
+  const evalThangCapFree = (btns: MockAnchor[]) => {
+    const fn = new Function(
+      'HOST',
+      'IS_TCSS_TPL',
+      'S',
+      'document',
+      'classOf',
+      'visible',
+      'textOf',
+      `${isDisMatch[0]}\n${tcssNormMatch[0]}\n${tcssFreeMatch[0]}\nreturn tcssFreeBtn();`,
+    );
+    return fn(
+      'thangcap.fconline.garena.vn',
+      true,
+      { tcssPaid: false },
+      { querySelectorAll: () => btns },
+      (el: { className?: string }) => el?.className || '',
+      () => true,
+      (el: { text?: string; spanText?: string }) => el?.text ?? el?.spanText ?? '',
+    ) as MockAnchor | null;
+  };
+
+  // Case A: First-pay mode with 10FC paid + free spin -> MUST pick ONLY btn-first-free
+  const pickedFirst = evalThangCapFree([
+    makeBtn('paid-10fc', '_spin-play__btn_1 _btn-first_1', '', '10FC'),
+    makeBtn('free-1', '_spin-play__btn_1 _btn-first-free_1', '_free_1', 'Chơi miễn phí'),
+  ]);
+  assert.equal(pickedFirst?.id, 'free-1');
+
+  // Case B: Zero free spins (only paid 20FC/190FC/900FC/1800FC) -> MUST return null!
+  const pickedPaidOnly = evalThangCapFree([
+    makeBtn('paid-20fc', '_spin-play__btn_1', '_paid_1', '20FC'),
+    makeBtn('paid-190fc', '_spin-play__btn_1 _btn-10_1', '_paid_1', '190FC'),
+  ]);
+  assert.equal(pickedPaidOnly, null);
+
+  // Case C: Mid-spin (.disable class on free button) -> MUST return null so it never double-clicks!
+  const pickedSpinning = evalThangCapFree([
+    makeBtn('free-spinning', '_spin-play__btn_1 _btn-first-free_1 disable', '_free_1', 'Chơi miễn phí'),
+  ]);
+  assert.equal(pickedSpinning, null);
+
+  // Case D: Has 10 free spins -> prefers 1x btn-1 over btn-10
+  const picked1x = evalThangCapFree([
+    makeBtn('free-10', '_spin-play__btn_1 _btn-10_1', '_free_1', 'Chơi miễn phí'),
+    makeBtn('free-1x', '_spin-play__btn_1', '_free_1', 'Chơi miễn phí'),
+  ]);
+  assert.equal(picked1x?.id, 'free-1x');
+});
+
 
 
 

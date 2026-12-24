@@ -34,6 +34,24 @@ export type PresetId = 'active-only' | 'all' | 'with-pred' | 'free-only' | 'none
 
 export const FCO_EVENTS: readonly FcoEventItem[] = [
   {
+    host: 'xmas.fconline.garena.vn',
+    code: 'XMAS',
+    name: 'Xmas Fest 2026',
+    capabilities: 'Nhiệm vụ hằng ngày (4–8 lượt/ngày) · Lắc Quả Cầu May Mắn (Chơi 1 lần) · Tự ghi nhận điểm danh & mốc · Khóa Shop BP & Voucher',
+    hasPred: false,
+    defaultSelected: true,
+    cautionNote: 'Chỉ nhận nhiệm vụ hằng ngày & quay Quả Cầu May Mắn miễn phí — khóa tuyệt đối Shop BP, mua gói & nút Dùng ngay voucher',
+  },
+  {
+    host: 'thangcap.fconline.garena.vn',
+    code: 'THANGCAP',
+    name: 'Thăng Cấp Đỉnh Cao',
+    capabilities: 'Nhận nhiệm vụ thắng 1 trận XH (1–2 lượt/ngày) · Tắt hiệu ứng nhanh · Chỉ quay lượt miễn phí · Khóa FC/MC',
+    hasPred: false,
+    defaultSelected: true,
+    cautionNote: 'Khóa tuyệt đối lượt trả phí 10/20/190/900/1800 FC/MC, vòng quay Vé & chọn quà tích lũy — chỉ nhận NV & quay miễn phí',
+  },
+  {
     host: 'toty.fconline.garena.vn',
     code: 'TOTY',
     name: '27 Team of the Year',
@@ -49,7 +67,7 @@ export const FCO_EVENTS: readonly FcoEventItem[] = [
     capabilities: 'Nhiệm vụ thắng 1 trận XH · Quay lượt miễn phí mỗi ngày · Khóa FC/MC',
     hasPred: false,
     defaultSelected: false,
-    cautionNote: 'Sự kiện đã kết thúc trưa 20/12/2026 (12:42) — chỉ bật lại nếu Garena mở đợt mới; khóa FC/MC',
+    cautionNote: 'Sự kiện đã kết thúc 20/12/2026 — chỉ bật lại nếu Garena mở đợt mới; khóa FC/MC',
   },
   {
     host: 'legends.fconline.garena.vn',
@@ -57,8 +75,8 @@ export const FCO_EVENTS: readonly FcoEventItem[] = [
     name: 'Legends Match 2026',
     capabilities: 'Tự chọn Huyền Thoại + thẻ VN +1 · Cắt animation GSAP · Nhiệm vụ & Chơi 1 lần miễn phí',
     hasPred: false,
-    defaultSelected: true,
-    cautionNote: 'Mặc định tự chọn Team Hazard + 1 thẻ VN LM (+1); có thể đổi Team Gerrard hoặc Thủ công trong panel',
+    defaultSelected: false,
+    cautionNote: 'Sự kiện đã kết thúc 21/12/2026 — mặc định tắt',
   },
   {
     host: 'ngayhoi.fconline.garena.vn',
@@ -139,8 +157,8 @@ export const FCO_EVENTS: readonly FcoEventItem[] = [
     name: 'Tuyển Chọn Siêu Sao',
     capabilities: 'Nhiệm vụ hằng ngày · Chế độ nhanh · Chỉ quay lượt miễn phí · Khóa FC/MC',
     hasPred: false,
-    defaultSelected: true,
-    cautionNote: 'Khóa tuyệt đối lượt trả phí FC/MC & vòng quay Vé — chỉ nhận nhiệm vụ & quay lượt miễn phí',
+    defaultSelected: false,
+    cautionNote: 'Sự kiện đã kết thúc 23/12/2026 — khóa tuyệt đối FC/MC & vòng quay Vé',
   },
   {
     host: 'bilac.fconline.garena.vn',
@@ -173,7 +191,7 @@ export const FCO_EVENTS: readonly FcoEventItem[] = [
     name: 'FC Pro All-Star 2026',
     capabilities: 'Nhiệm vụ · Lắc bóng miễn phí (Chơi 1 lần) · Cắt animation GSAP · Dự đoán & Bộ Tứ',
     hasPred: true,
-    defaultSelected: true,
+    defaultSelected: false,
   },
   {
     host: 'fcohub.fconline.garena.vn',
@@ -324,7 +342,7 @@ export function computeConfigSignature(config: OrchestratorConfig): string {
     hash ^= payload.charCodeAt(i);
     hash = Math.imul(hash, 16777619);
   }
-  return `v1.0.9-${(hash >>> 0).toString(36)}`;
+  return `v1.1.0-${(hash >>> 0).toString(36)}`;
 }
 
 export const GITHUB_USERSCRIPT_URL =

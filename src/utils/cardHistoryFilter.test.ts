@@ -146,6 +146,7 @@ test('isSafeAutoDismissPopup allows harmless error/notice popups and protects pa
   const block = src.slice(start, end);
   const factory = new Function(
     'HOST',
+    'IS_TCSS_TPL',
     'STOP_RE',
     'PG_TCSS_RESULT_SEL',
     'isDeadSessionText',
@@ -153,7 +154,7 @@ test('isSafeAutoDismissPopup allows harmless error/notice popups and protects pa
   );
   const stopRe = /hết lượt|không đủ lượt|không có lượt/i;
   const isDead = (t: string) => /unauthorized|hết phiên/i.test(String(t || ''));
-  const { isSafeAutoDismissPopup } = factory('vqtg.fconline.garena.vn', stopRe, '.modal-select', isDead);
+  const { isSafeAutoDismissPopup } = factory('vqtg.fconline.garena.vn', false, stopRe, '.modal-select', isDead);
 
   assert.equal(
     isSafeAutoDismissPopup('THÔNG BÁO Hiện không thể thực hiện, vui lòng thử lại sau [error_time_invalid] XÁC NHẬN', null),
